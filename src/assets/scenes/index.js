@@ -8,6 +8,10 @@ import boutique960 from './boutique-cabin-960.webp'
 import boutique1440 from './boutique-cabin-1440.webp'
 // Source is only 1672px wide: no upscaled 1920 file
 import boutique1672 from './boutique-cabin-1672.webp'
+import interior960 from './boutique-interior-960.webp'
+import interior1440 from './boutique-interior-1440.webp'
+// Source is only 1672px wide: no upscaled 1920 file
+import interior1672 from './boutique-interior-1672.webp'
 import river960 from './river-tent-960.webp'
 import river1440 from './river-tent-1440.webp'
 import river1920 from './river-tent-1920.webp'
@@ -25,6 +29,10 @@ const scene = (w960, w1440, wMax, maxWidth = 1920) => ({
 
 export const forestRails = scene(forestRails960, forestRails1440, forestRails1920)
 export const boutique = scene(boutique960, boutique1440, boutique1672, 1672)
+// Cabin interior shown by CabinInterior.vue; hotspots in src/data/products.js are
+// percentages of this image, so keep INTERIOR_RATIO in sync with its width / height.
+export const boutiqueInterior = scene(interior960, interior1440, interior1672, 1672)
+export const INTERIOR_RATIO = 1672 / 940
 export const river = scene(river960, river1440, river1920)
 export const clearing = scene(clearing960, clearing1440, clearing1920)
 

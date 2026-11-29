@@ -1,14 +1,22 @@
-// Teaser products shown on the Boutique page (the real shop lives on an external site).
+// Products shown on the Boutique page: the grid and the clickable cabin interior
+// (the real shop lives on an external site).
 // To add a product, append an object to the array below:
-//   num      - unique id, e.g. '05'
-//   name     - product name (empty -> "Nom du produit" placeholder)
-//   category - category label shown above the grid and on the card,
-//              e.g. 'T-shirts', 'Sweats', 'Bas', 'Accessoires'
-//   price    - price as a number or string (empty -> "— €")
-//   photo    - image URL/import (null -> "Photo produit" placeholder)
+//   num         - unique id, e.g. '07'
+//   category    - category label shown on the grid, the hotspot and the card
+//   name        - product name (empty -> "to be completed" placeholder)
+//   price       - price as a number or string (empty -> placeholder)
+//   description - short text shown on the card (empty -> skeleton placeholder)
+//   photo       - image URL/import (null -> photo placeholder)
+//   url         - product page on the external shop (empty -> falls back to site.shopUrl)
+//   spot        - hotspot position in % of the interior photo: { x, y } (0-100)
+//   crop        - rectangle of the item in the interior photo, in %: { x, y, w, h }
+//                 (x + w <= 100, y + h <= 100). The item "comes out" of the shelf and is
+//                 shown as a 3D object cut from the photo until a real `photo` exists.
 export const products = [
-  { num: '01', name: '', category: 'T-shirts', price: '', photo: null },
-  { num: '02', name: '', category: 'Sweats', price: '', photo: null },
-  { num: '03', name: '', category: 'Bas', price: '', photo: null },
-  { num: '04', name: '', category: 'Accessoires', price: '', photo: null },
+  { num: '01', category: 'T-shirts', name: '', price: '', description: '', photo: null, url: '', spot: { x: 14, y: 33 }, crop: { x: 4.8, y: 25.5, w: 10.8, h: 27.7 } },
+  { num: '02', category: 'Joggings', name: '', price: '', description: '', photo: null, url: '', spot: { x: 54, y: 41 }, crop: { x: 45.5, y: 27.1, w: 17, h: 37.2 } },
+  { num: '03', category: 'Pulls', name: '', price: '', description: '', photo: null, url: '', spot: { x: 35, y: 34 }, crop: { x: 27.2, y: 19.1, w: 15.6, h: 10.6 } },
+  { num: '04', category: 'Shorts', name: '', price: '', description: '', photo: null, url: '', spot: { x: 74.5, y: 33 }, crop: { x: 65.8, y: 26, w: 17.6, h: 15.5 } },
+  { num: '05', category: 'Tapis', name: '', price: '', description: '', photo: null, url: '', spot: { x: 87, y: 66 }, crop: { x: 76.6, y: 60.6, w: 16.7, h: 16 } },
+  { num: '06', category: 'Élastiques de muscu', name: '', price: '', description: '', photo: null, url: '', spot: { x: 17, y: 69 }, crop: { x: 9.6, y: 56.4, w: 16.1, h: 35.6 } },
 ]

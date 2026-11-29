@@ -1,10 +1,16 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import CabinInterior from '../CabinInterior.vue'
 import SceneSection from '../SceneSection.vue'
 import SectionHeading from '../SectionHeading.vue'
-import { boutique as boutiqueImg } from '../../assets/scenes'
+import { boutique as boutiqueImg, boutiqueInterior, preloadScene } from '../../assets/scenes'
 import { site } from '../../config/site'
 import { products } from '../../data/products'
+
+const cabinOpen = ref(false)
+
+// Start fetching the interior photo before the click so the entry zoom never waits on it
+const warmInterior = () => preloadScene(boutiqueInterior)
 
 // Unique category labels, in order of first appearance
 const productCategories = computed(() => [...new Set(products.map((p) => p.category))])
@@ -17,21 +23,29 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
         <div class="hero__content animate-rise">
           <p class="label-mono text-primary">01 — Boutique</p>
           <h1 class="hero__title">La collection <span class="text-primary">DinoTeam</span></h1>
-          <p class="hero__lede">
-            Sweats, joggings et tapis aux couleurs de la team. Sobres, solides, faits pour durer.
-          </p>
+          <div class="hero__lede">
+            <p class="label-mono text-muted">Présentation de la marque &amp; de la collection — à écrire</p>
+            <span class="skeleton-line"></span>
+            <span class="skeleton-line skeleton-line--short"></span>
+          </div>
           <div class="hero__actions">
-            <a
-              v-if="site.shopUrl"
-              :href="site.shopUrl"
-              target="_blank"
-              rel="noopener"
-              class="btn btn--leaf btn--xl"
-              >Ouvrir la boutique</a
+            <button
+              type="button"
+              class="btn btn--leaf btn--xl hero__enter"
+              @pointerenter="warmInterior"
+              @focus="warmInterior"
+              @click="cabinOpen = true"
             >
-            <span v-else class="btn btn--trail btn--xl is-off" aria-disabled="true"
-              >Boutique bientôt en ligne</span
-            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17" />
+                <path d="M3 21h18" />
+                <path d="M12.5 12h.01" />
+              </svg>
+              Entrer dans la cabane
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7M8 7h9v9" />
+              </svg>
+            </button>
             <a href="#collection" class="btn btn--trail btn--xl">Voir la collection</a>
           </div>
         </div>
@@ -117,6 +131,7 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
         </div>
       </div>
     </section>
+  <CabinInterior :open="cabinOpen" @close="cabinOpen = false" />
   </div>
 </template>
 
@@ -143,10 +158,24 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
   overflow-wrap: break-word;
 }
 .hero__lede {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
   margin-top: 1.5rem;
   max-width: 28rem;
-  font-size: 1.125rem;
-  color: color-mix(in oklab, var(--foreground) 90%, transparent);
+}
+.skeleton-line {
+  display: block;
+  width: 100%;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+.skeleton-line--short {
+  width: 60%;
+}
+.hero__enter {
+  gap: 0.6rem;
 }
 .hero__actions {
   display: flex;
