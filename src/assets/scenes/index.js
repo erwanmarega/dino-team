@@ -29,6 +29,8 @@ const scene = (w960, w1440, wMax, maxWidth = 1920) => ({
 
 export const forestRails = scene(forestRails960, forestRails1440, forestRails1920)
 export const boutique = scene(boutique960, boutique1440, boutique1672, 1672)
+// Doorway of the exterior cabin photo, in % of the image (entry zoom target, hero CTA position)
+export const BOUTIQUE_DOOR = { x: 52, y: 54 }
 // Cabin interior shown by CabinInterior.vue; hotspots in src/data/products.js are
 // percentages of this image, so keep INTERIOR_RATIO in sync with its width / height.
 export const boutiqueInterior = scene(interior960, interior1440, interior1672, 1672)

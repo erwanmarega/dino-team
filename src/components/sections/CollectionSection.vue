@@ -1,16 +1,30 @@
 <script setup>
 import { computed, ref } from 'vue'
-import CabinInterior from '../CabinInterior.vue'
+import CabinInterior from '../cabin/CabinInterior.vue'
 import SceneSection from '../SceneSection.vue'
 import SectionHeading from '../SectionHeading.vue'
-import { boutique as boutiqueImg, boutiqueInterior, preloadScene } from '../../assets/scenes'
+import { boutique as boutiqueImg, BOUTIQUE_DOOR, boutiqueInterior, preloadScene } from '../../assets/scenes'
+import { warmModelViewer } from '../../composables/modelViewer'
 import { site } from '../../config/site'
 import { products } from '../../data/products'
 
+const HERO_RATIO = 1672 / 941 // exterior photo width / height
 const cabinOpen = ref(false)
 
-// Start fetching the interior photo before the click so the entry zoom never waits on it
-const warmInterior = () => preloadScene(boutiqueInterior)
+// Start fetching the interior photo and the 3D viewer before the click so the entry never waits on them
+function warmInterior() {
+  preloadScene(boutiqueInterior)
+  warmModelViewer()
+}
+
+// The enter button is rendered twice (one is hidden by CSS): on the cabin doorway on
+// desktop, in the actions row on phones where the doorway sits behind the title.
+// The hero photo is object-fit: cover, so the doorway is placed with the same maths.
+const doorStyle = {
+  '--ratio': HERO_RATIO,
+  '--door-x': BOUTIQUE_DOOR.x / 100,
+  '--door-y': BOUTIQUE_DOOR.y / 100,
+}
 
 // Unique category labels, in order of first appearance
 const productCategories = computed(() => [...new Set(products.map((p) => p.category))])
@@ -31,7 +45,7 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
           <div class="hero__actions">
             <button
               type="button"
-              class="btn btn--leaf btn--xl hero__enter"
+              class="btn btn--leaf btn--xl hero__enter hero__enter--inline"
               @pointerenter="warmInterior"
               @focus="warmInterior"
               @click="cabinOpen = true"
@@ -42,13 +56,28 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
                 <path d="M12.5 12h.01" />
               </svg>
               Entrer dans la cabane
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 17 17 7M8 7h9v9" />
-              </svg>
             </button>
             <a href="#collection" class="btn btn--trail btn--xl">Voir la collection</a>
           </div>
         </div>
+      </div>
+
+      <!-- Desktop: pulsing button right on the cabin doorway -->
+      <div class="hero__door" :style="doorStyle">
+        <button
+          type="button"
+          class="btn btn--leaf btn--xl hero__enter hero__enter--door"
+          @pointerenter="warmInterior"
+          @focus="warmInterior"
+          @click="cabinOpen = true"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17" />
+            <path d="M3 21h18" />
+            <path d="M12.5 12h.01" />
+          </svg>
+          Entrer dans la cabane
+        </button>
       </div>
     </SceneSection>
 
@@ -174,8 +203,42 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
 .skeleton-line--short {
   width: 60%;
 }
+/* Enter button: big, glowing, pulsing */
 .hero__enter {
   gap: 0.6rem;
+  height: 3.5rem;
+  padding: 0 2rem;
+  font-size: 1rem;
+}
+.hero__enter--door {
+  display: none;
+}
+.hero__enter--inline {
+  position: relative;
+  width: 100%;
+  justify-content: center;
+}
+.hero__enter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 60%, transparent);
+  animation: enter-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes enter-pulse {
+  to {
+    box-shadow: 0 0 0 1.1rem transparent;
+  }
+}
+/* Doorway layer: mirrors the hero photo's object-fit: cover to find the door */
+.hero__door {
+  position: absolute;
+  inset: 0;
+  display: none;
+  container-type: size;
+  pointer-events: none;
 }
 .hero__actions {
   display: flex;
@@ -326,6 +389,24 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
 }
 
 @media (min-width: 768px) {
+  .hero__door {
+    display: block;
+  }
+  .hero__enter--inline {
+    display: none;
+  }
+  .hero__enter--door {
+    position: absolute;
+    /* Slightly below the door centre (on the counter) to stay clear of the title */
+    top: calc(50cqh + (var(--door-y) + 0.08 - 0.5) * max(100cqh, 100cqw / var(--ratio)));
+    left: calc(50cqw + (var(--door-x) - 0.5) * max(100cqw, 100cqh * var(--ratio)));
+    display: inline-flex;
+    translate: -50% -50%;
+    pointer-events: auto;
+  }
+  .hero__enter--door:hover {
+    translate: -50% calc(-50% - 2px);
+  }
   .cta {
     flex-direction: row;
     padding: 3rem;
@@ -339,6 +420,11 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
   .items {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__enter::after {
+    animation: none;
   }
 }
 </style>

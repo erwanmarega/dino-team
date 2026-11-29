@@ -30,6 +30,23 @@ describe('products', () => {
     }
   })
 
+  it('has a model path that is empty or a /models/*.glb file', () => {
+    for (const p of products) {
+      expect(typeof p.model).toBe('string')
+      if (p.model !== '') expect(p.model).toMatch(/^\/models\/[a-z0-9-]+\.glb$/)
+    }
+  })
+
+  it('has a hotspot inside (or within 5% of) its crop rectangle', () => {
+    const m = 5
+    for (const { spot, crop } of products) {
+      expect(spot.x).toBeGreaterThanOrEqual(crop.x - m)
+      expect(spot.x).toBeLessThanOrEqual(crop.x + crop.w + m)
+      expect(spot.y).toBeGreaterThanOrEqual(crop.y - m)
+      expect(spot.y).toBeLessThanOrEqual(crop.y + crop.h + m)
+    }
+  })
+
   it('lists categories in the expected order', () => {
     expect(products.map((p) => p.category)).toEqual([
       'T-shirts',

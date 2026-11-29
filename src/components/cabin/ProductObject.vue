@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import ItemCrop from './ItemCrop.vue'
-import { cropAspect, FIT_H, FIT_W, prefersReducedMotion } from '../composables/itemFlight'
+import { cropAspect, FIT_H, FIT_W, prefersReducedMotion } from '../../composables/itemFlight'
 
 // The product as a small 3D object: idle float, pointer tilt, thickness layers
 // and a sheen on reveal. Fills its parent, which must have a definite size.

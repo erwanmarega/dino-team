@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import { boutiqueInterior } from '../assets/scenes'
-import { cropStyle } from '../composables/itemFlight'
+import { boutiqueInterior } from '../../assets/scenes'
+import { cropStyle } from '../../composables/itemFlight'
 
 // Fills its box with the product: the official photo when there is one, otherwise
 // the item's rectangle cut out of the interior photo (pure CSS background crop).
