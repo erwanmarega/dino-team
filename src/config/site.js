@@ -23,7 +23,7 @@ export const site = {
   phone: '07 70 80 86 08',
   socials: {
     instagram: 'https://www.instagram.com/enzo.nuovo.77/', // Enzo's account
-    instagramDinoteam: '', // DinoTeam brand account
+    instagramDinoteam: 'https://www.instagram.com/din0team/', // DinoTeam brand account
     facebook: 'https://www.facebook.com/enzonuovocoachingsportif/',
     tiktok: '',
     youtube: '',

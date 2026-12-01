@@ -42,7 +42,10 @@ const goals = [
         <p class="hero-in label-mono text-primary" style="--i: 0">
           00 — Coaching sportif · Entrée dans l'univers DinoTeam
         </p>
-        <h1 class="hero-in hero__title" style="--i: 1">Chaque évolution est unique</h1>
+        <h1 class="hero-in display-title hero__title" style="--i: 1">
+          <span class="display-title__main">Chaque évolution</span>
+          <span class="display-title__accent">est unique</span>
+        </h1>
         <p class="hero-in hero__text" style="--i: 2">
           Bienvenue dans l'univers DinoTeam. Je suis {{ firstName }}, fondateur
           de la marque et coach sportif diplômé. J'ai la conviction que chacun
@@ -164,24 +167,24 @@ const goals = [
 }
 .hero__grid {
   display: grid;
-  gap: 2.5rem;
+  gap: clamp(2.5rem, 6vw, 5.5rem);
   align-items: center;
   min-height: 100svh;
-  padding-top: 7rem;
-  padding-bottom: 5rem;
+  padding-top: clamp(7rem, 12vh, 9rem);
+  padding-bottom: 6rem;
+}
+.hero__copy {
+  width: 100%;
+  max-width: 42rem;
 }
 .hero__title {
-  margin-top: 1.25rem;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: clamp(3.25rem, 14vw, 4.75rem);
-  line-height: 1;
-  text-transform: uppercase;
+  max-width: 11ch;
 }
 .hero__text {
-  max-width: 28rem;
-  margin-top: 1.5rem;
-  font-size: 1.0625rem;
+  max-width: 36rem;
+  margin-top: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.75;
   /* Lighter than --muted-foreground: it sits on a photo, not a flat surface */
   color: color-mix(in oklab, var(--foreground) 85%, transparent);
   text-shadow: 0 1px 12px oklch(0.13 0.008 155 / 0.6);
@@ -189,9 +192,9 @@ const goals = [
 .lifeline {
   display: block;
   width: 100%;
-  max-width: 22rem;
-  height: 2.5rem;
-  margin-top: 1.5rem;
+  max-width: 17rem;
+  height: 1.75rem;
+  margin-top: 1.125rem;
   overflow: visible;
 }
 .lifeline__path,
@@ -255,8 +258,8 @@ const goals = [
 .goals {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1.5rem 0 0;
+  gap: 0.625rem;
+  margin: 1.125rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -264,11 +267,12 @@ const goals = [
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid color-mix(in oklab, var(--primary) 70%, transparent);
-  border-radius: 4px;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
+  border-radius: 999px;
   color: var(--foreground);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  background: oklch(0.13 0.008 155 / 0.48);
 }
 .goal__icon {
   flex: none;
@@ -279,8 +283,13 @@ const goals = [
 .hero__cta {
   margin-top: 1.5rem;
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+.hero__cta > p {
+  margin: 0;
 }
 .hero__actions {
   display: flex;
@@ -291,16 +300,18 @@ const goals = [
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 2.25rem 0 0;
+  margin: 2rem 0 0;
 }
 .cred {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.375rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 0.75rem;
+  display: grid;
+  gap: 0.3rem;
+  min-width: 8.5rem;
+  padding: 0.25rem 0.875rem 0.25rem 0;
+  border-right: 1px solid color-mix(in oklab, var(--foreground) 25%, transparent);
+  font-size: 0.8125rem;
+}
+.cred:last-child {
+  border-right: 0;
 }
 .cred dd {
   margin: 0;
@@ -309,7 +320,7 @@ const goals = [
 .hero__photo {
   position: relative;
   width: 100%;
-  max-width: 28rem;
+  max-width: 31rem;
   margin: 0 auto;
 }
 /* Entrance on page load (CSS only, no observer). `backwards` keeps the resting
@@ -475,11 +486,14 @@ const goals = [
   }
   .hero__creds {
     margin-top: 1.5rem;
+    gap: 0.875rem;
   }
-}
-@media (min-width: 640px) {
-  .hero__title {
-    font-size: 5rem;
+  .cred {
+    min-width: 7.5rem;
+  }
+  .hero__cta {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 @media (min-width: 768px) {
@@ -490,10 +504,7 @@ const goals = [
 }
 @media (min-width: 1024px) {
   .hero__grid {
-    grid-template-columns: 1.15fr 1fr;
-  }
-  .hero__title {
-    font-size: 7rem;
+    grid-template-columns: minmax(0, 1.12fr) minmax(20rem, 0.88fr);
   }
 }
 @media (prefers-reduced-motion: reduce) {

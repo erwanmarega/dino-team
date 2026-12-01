@@ -5,6 +5,8 @@
  * and set `category` to one of the ids in `categories`.
  * Optional fields (url, socials, email, phone, location…) can be '' or omitted: they are
  * simply not displayed.
+ * Fields displayed on the card: name, job, specialty, category, location, photo, one social
+ * (instagram preferred, else the first non-empty one), email, phone, and url (shown as "Site").
  * Set `gold: true` to frame a highlighted partner with a gold border.
  * To add a photo: drop the file in src/assets/partners/, then at the top of this file:
  *   import enzoPhoto from '../assets/partners/enzo.jpg'
@@ -14,22 +16,130 @@
 import enzoPhoto from '../assets/coach/enzo-portrait.webp'
 
 export const categories = [
-  { id: 'manuel', label: 'Métiers manuels', examples: 'Garagistes, plaquistes, artisans…' },
-  {
-    id: 'sante',
-    label: 'Santé',
-    examples: 'Kinésithérapeutes, médecins, ostéopathes…',
-  },
-  { id: 'informatique', label: 'Informatique', examples: 'Monteurs, techniciens…' },
   {
     id: 'sport',
-    label: 'Sport & bien-être',
-    examples: 'Coachs sportifs, diététiciens, masseurs, professeurs de yoga…',
+    label: 'Sport & activité physique',
+    examples: 'Coach sportif, préparateur physique, éducateur sportif…',
   },
   {
-    id: 'services',
-    label: 'Services & autres',
-    examples: 'Photographes, comptables, restaurateurs, créateurs…',
+    id: 'sante',
+    label: 'Santé & soins',
+    examples: 'Médecin, kinésithérapeute, infirmier, dentiste…',
+  },
+  {
+    id: 'bien-etre',
+    label: 'Bien-être & accompagnement',
+    examples: 'Sophrologue, masseur bien-être, coach de vie…',
+  },
+  {
+    id: 'beaute',
+    label: 'Beauté & esthétique',
+    examples: 'Coiffeur, barbier, esthéticien, prothésiste ongulaire…',
+  },
+  {
+    id: 'batiment',
+    label: 'Bâtiment & rénovation',
+    examples: 'Plaquiste, maçon, plombier, électricien, peintre…',
+  },
+  {
+    id: 'artisanat',
+    label: 'Artisanat & création',
+    examples: 'Ébéniste, bijoutier, couturier, céramiste…',
+  },
+  {
+    id: 'automobile',
+    label: 'Automobile & mobilité',
+    examples: "Mécanicien, carrossier, chauffeur, moniteur d'auto-école…",
+  },
+  {
+    id: 'informatique',
+    label: 'Informatique & numérique',
+    examples: 'Développeur, technicien informatique, spécialiste cybersécurité…',
+  },
+  {
+    id: 'communication',
+    label: 'Communication & marketing',
+    examples: 'Community manager, publicitaire, consultant marketing…',
+  },
+  {
+    id: 'image',
+    label: 'Image & audiovisuel',
+    examples: 'Photographe, vidéaste, monteur, graphiste…',
+  },
+  {
+    id: 'art',
+    label: 'Art & culture',
+    examples: 'Musicien, peintre, écrivain, comédien…',
+  },
+  {
+    id: 'mode',
+    label: 'Mode & textile',
+    examples: 'Styliste, créateur de vêtements, brodeur…',
+  },
+  {
+    id: 'alimentation',
+    label: 'Alimentation & restauration',
+    examples: 'Cuisinier, boulanger, pâtissier, traiteur…',
+  },
+  {
+    id: 'agriculture',
+    label: 'Agriculture & environnement',
+    examples: 'Agriculteur, paysagiste, horticulteur, apiculteur…',
+  },
+  {
+    id: 'animaux',
+    label: 'Animaux & services animaliers',
+    examples: 'Éducateur canin, toiletteur, pet-sitter…',
+  },
+  {
+    id: 'education',
+    label: 'Éducation & formation',
+    examples: 'Enseignant, formateur, professeur particulier…',
+  },
+  {
+    id: 'finance',
+    label: 'Finance & gestion',
+    examples: 'Comptable, conseiller financier, contrôleur de gestion…',
+  },
+  {
+    id: 'droit',
+    label: 'Droit & administration',
+    examples: 'Avocat, notaire, assistant administratif…',
+  },
+  {
+    id: 'immobilier',
+    label: 'Immobilier & habitat',
+    examples: 'Agent immobilier, architecte, décorateur…',
+  },
+  {
+    id: 'commerce',
+    label: 'Commerce & distribution',
+    examples: 'Commerçant, vendeur, e-commerçant…',
+  },
+  {
+    id: 'industrie',
+    label: 'Industrie & ingénierie',
+    examples: 'Ingénieur, soudeur, technicien industriel…',
+  },
+  {
+    id: 'transport',
+    label: 'Transport & logistique',
+    examples: 'Transporteur, livreur, logisticien…',
+  },
+  {
+    id: 'securite',
+    label: 'Sécurité & protection',
+    examples: 'Agent de sécurité, consultant en prévention…',
+  },
+  {
+    id: 'tourisme',
+    label: 'Tourisme & loisirs',
+    examples: 'Guide touristique, hôtelier, animateur…',
+  },
+  {
+    id: 'evenementiel',
+    label: 'Événementiel',
+    examples: "DJ, organisateur d'événements, wedding planner…",
   },
 ]
 
@@ -40,7 +150,6 @@ export const partners = [
     job: 'Coach sportif',
     specialty: 'Perte de poids, prise de masse, remise en forme',
     category: 'sport',
-    description: "[Présentation de l'activité en 2–3 phrases.]",
     location: 'Île-de-France (77, 92, 94)',
     photo: enzoPhoto,
     url: '',
@@ -58,7 +167,6 @@ export const partners = [
     job: 'Kinésithérapeute',
     specialty: '[Spécialité]',
     category: 'sante',
-    description: "[Présentation de l'activité en 2–3 phrases.]",
     location: '[VILLE]',
     photo: null,
     url: '',
@@ -71,8 +179,7 @@ export const partners = [
     name: '[PRÉNOM NOM]',
     job: 'Artisan plaquiste',
     specialty: '[Spécialité]',
-    category: 'manuel',
-    description: "[Présentation de l'activité en 2–3 phrases.]",
+    category: 'batiment',
     location: '[VILLE]',
     photo: null,
     url: '',

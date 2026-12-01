@@ -17,14 +17,19 @@ const socialLabels = {
 
 const code = computed(() => `DT-0${String(props.partner.num).padStart(3, '0')}`)
 
-const socials = computed(() =>
-  Object.entries(props.partner.socials || {})
-    .filter(([, href]) => href)
-    .map(([key, href]) => ({
-      key,
-      href,
-      label: socialLabels[key] || key.charAt(0).toUpperCase() + key.slice(1),
-    })),
+// Only one social link is displayed: Instagram if present, else the first non-empty one
+const social = computed(() => {
+  const entries = Object.entries(props.partner.socials || {}).filter(([, href]) => href)
+  const [key, href] = entries.find(([k]) => k === 'instagram') || entries[0] || []
+  if (!href) return null
+  return {
+    href,
+    label: socialLabels[key] || key.charAt(0).toUpperCase() + key.slice(1),
+  }
+})
+
+const jobLine = computed(() =>
+  [props.partner.job, props.partner.specialty].filter(Boolean).join(' · '),
 )
 </script>
 
@@ -48,9 +53,10 @@ const socials = computed(() =>
       </div>
       <div class="spec__id">
         <h3 class="spec__name">{{ partner.name }}</h3>
-        <p v-if="partner.job || partner.specialty" class="spec__job label-mono text-primary">
-          {{ [partner.job, partner.specialty].filter(Boolean).join(' · ') }}
-        </p>
+        <div v-if="jobLine" class="spec__jobrow">
+          <span class="label-mono text-muted">Métier</span>
+          <span class="spec__job text-primary">{{ jobLine }}</span>
+        </div>
       </div>
     </div>
 
@@ -67,23 +73,21 @@ const socials = computed(() =>
         </div>
       </dl>
 
-      <p v-if="partner.description" class="spec__desc text-muted">{{ partner.description }}</p>
-
       <ul
-        v-if="partner.url || socials.length || partner.email || partner.phone"
+        v-if="partner.url || social || partner.email || partner.phone"
         class="spec__links"
       >
-        <li v-if="partner.url">
-          <a :href="partner.url" target="_blank" rel="noopener">Site web</a>
-        </li>
-        <li v-for="s in socials" :key="s.key">
-          <a :href="s.href" target="_blank" rel="noopener">{{ s.label }}</a>
+        <li v-if="social">
+          <a :href="social.href" target="_blank" rel="noopener">{{ social.label }}</a>
         </li>
         <li v-if="partner.email">
           <a :href="`mailto:${partner.email}`">E-mail</a>
         </li>
         <li v-if="partner.phone">
           <a :href="`tel:${partner.phone.replace(/\s+/g, '')}`">{{ partner.phone }}</a>
+        </li>
+        <li v-if="partner.url">
+          <a :href="partner.url" target="_blank" rel="noopener">Site</a>
         </li>
       </ul>
     </div>
@@ -193,8 +197,16 @@ const socials = computed(() =>
   margin: 0;
   font-weight: 500;
 }
-.spec__desc {
-  line-height: 1.55;
+.spec__jobrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--primary) 25%, transparent);
+}
+.spec__job {
+  font-weight: 600;
 }
 .spec__links {
   display: flex;
@@ -235,6 +247,9 @@ const socials = computed(() =>
   box-shadow:
     0 0 0 1px color-mix(in oklab, var(--gold) 35%, transparent),
     0 0 28px -6px color-mix(in oklab, var(--gold) 55%, transparent);
+}
+.spec--gold .spec__jobrow {
+  border-top-color: color-mix(in oklab, var(--gold) 40%, transparent);
 }
 .spec--gold .spec__head {
   border-bottom-color: color-mix(in oklab, var(--gold) 40%, transparent);

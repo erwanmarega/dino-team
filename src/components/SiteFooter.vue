@@ -41,7 +41,7 @@ const legal = [
           <span class="footer__name">DinoTeam</span>
         </div>
         <p class="footer__tag text-muted">
-          Coaching sportif, collection de vêtements et réseau de professionnels.
+          Bien plus qu'une marque, une communauté qui apprend, partage et évolue ensemble.
         </p>
       </div>
 

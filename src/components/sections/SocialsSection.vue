@@ -2,31 +2,37 @@
 import { computed } from 'vue'
 import { site } from '../../config/site'
 
-// Only networks with a real link are shown
-const networks = computed(() =>
-  [
-    { key: 'instagram', label: 'Instagram', href: site.socials.instagram },
-    { key: 'instagram-dt', label: 'Instagram DinoTeam', href: site.socials.instagramDinoteam },
-    { key: 'facebook', label: 'Facebook', href: site.socials.facebook },
-    { key: 'tiktok', label: 'TikTok', href: site.socials.tiktok },
-    { key: 'youtube', label: 'YouTube', href: site.socials.youtube },
-  ].filter((n) => n.href),
-)
+// Every network is listed; one without a link yet is shown dimmed ("bientôt")
+const networks = computed(() => [
+  { key: 'instagram', label: 'Instagram Enzo', href: site.socials.instagram },
+  { key: 'instagram-dt', label: 'Instagram DinoTeam', href: site.socials.instagramDinoteam },
+  { key: 'facebook', label: 'Facebook', href: site.socials.facebook },
+  { key: 'youtube', label: 'YouTube', href: site.socials.youtube },
+  { key: 'tiktok', label: 'TikTok', href: site.socials.tiktok },
+  { key: 'google', label: 'Google', href: site.googleReviewsUrl },
+])
 
 const phoneHref = computed(() => `tel:${site.phone.replace(/\s+/g, '')}`)
 </script>
 
 <template>
   <section id="reseaux" class="soc">
-    <p class="label-mono text-muted">Réseaux</p>
+    <p class="label-mono text-muted"><span class="text-primary">II</span> · Réseaux</p>
     <p class="soc__intro text-muted">
-      Le moyen le plus rapide de joindre {{ site.coachFirstName }} : un message sur Instagram.
-      Écris « DINO » en DM pour ton 1er bilan offert.
+      La jungle ne s'arrête pas ici ! Retrouve-nous sur nos différents réseaux pour apprendre, découvrir, partager ou tout simplement échanger avec nous !
     </p>
+    <p class="soc__tip text-muted">Écris « DINO » en DM sur Instagram pour ton 1er bilan offert.</p>
 
     <ul class="soc__grid">
       <li v-for="n in networks" :key="n.key">
-        <a :href="n.href" target="_blank" rel="noopener" class="soc__link">
+        <component
+          :is="n.href ? 'a' : 'span'"
+          :href="n.href || undefined"
+          :target="n.href ? '_blank' : undefined"
+          :rel="n.href ? 'noopener' : undefined"
+          class="soc__link"
+          :class="{ 'soc__link--off': !n.href }"
+        >
           <svg class="soc__icon" viewBox="0 0 24 24" aria-hidden="true">
             <template v-if="n.key.startsWith('instagram')">
               <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -45,9 +51,16 @@ const phoneHref = computed(() => `tel:${site.phone.replace(/\s+/g, '')}`)
               <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
               <path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none" />
             </template>
+            <template v-else-if="n.key === 'google'">
+              <path d="M20.5 12.2c0-.6-.1-1.1-.2-1.6H12v3.1h4.8a4.1 4.1 0 0 1-1.8 2.7" />
+              <path d="M12 21c2.4 0 4.5-.8 6-2.2l-3-2.3A5.4 5.4 0 0 1 6.6 13.9" />
+              <path d="M6.6 13.9A5.4 5.4 0 0 1 6.6 10.1" />
+              <path d="M6.6 10.1A5.4 5.4 0 0 1 15 7.400l2.300-2.300A9 9 0 0 0 3 12c0 1.400.3 2.800 1 4" />
+            </template>
           </svg>
           <span class="soc__name">{{ n.label }}</span>
-        </a>
+          <span v-if="!n.href" class="soc__sr">(bientôt)</span>
+        </component>
       </li>
     </ul>
 
@@ -81,28 +94,46 @@ const phoneHref = computed(() => `tel:${site.phone.replace(/\s+/g, '')}`)
   margin: 0;
   font-size: 0.9rem;
 }
+.soc__tip {
+  margin: 0;
+  font-size: 0.8rem;
+}
 .soc__grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
 }
 .soc__link {
+  position: relative;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  padding: 1rem;
+  padding: 0.75rem 0.25rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
   color: var(--foreground);
   transition: border-color 0.2s;
 }
-.soc__link:hover,
-.soc__link:focus-visible {
+.soc__link--off {
+  opacity: 0.45;
+  cursor: default;
+}
+.soc__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+a.soc__link:hover,
+a.soc__link:focus-visible {
   border-color: var(--primary);
 }
 .soc__icon {
@@ -115,12 +146,14 @@ const phoneHref = computed(() => `tel:${site.phone.replace(/\s+/g, '')}`)
   stroke-linejoin: round;
   transition: stroke 0.2s;
 }
-.soc__link:hover .soc__icon,
-.soc__link:focus-visible .soc__icon {
+a.soc__link:hover .soc__icon,
+a.soc__link:focus-visible .soc__icon {
   stroke: var(--primary);
 }
 .soc__name {
   font-size: 0.75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
   font-weight: 600;
 }
 .soc__lines {
@@ -168,5 +201,10 @@ const phoneHref = computed(() => `tel:${site.phone.replace(/\s+/g, '')}`)
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+@media (min-width: 640px) {
+  .soc__link {
+    padding: 1rem;
+  }
 }
 </style>
