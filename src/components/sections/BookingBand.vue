@@ -1,54 +1,144 @@
 <script setup>
-import BookingLink from '../BookingLink.vue'
+import BookingLink from "../BookingLink.vue";
+
+// Key facts about the free assessment, shown as a small spec list
+const bilan = [
+  ["Durée", "30 min"],
+  ["Prix", "Gratuit"],
+  ["Engagement", "Aucun"],
+];
 </script>
 
 <template>
   <section class="closing" aria-labelledby="closing-title">
     <div v-reveal class="container closing__inner">
-      <h2 id="closing-title" class="closing__title">
-        Prêt pour <span class="text-primary">l'aventure ?</span>
-      </h2>
-      <p class="text-muted closing__text">
-        Peu importe ton niveau, tes objectifs ou tes hésitations, prenons le temps d'en discuter.
-        Tout commence par un échange !
-      </p>
-      <div class="closing__actions">
-        <BookingLink class="btn btn--leaf btn--xl">Réserver mon bilan gratuit</BookingLink>
-        <RouterLink to="/faq#contact" class="btn btn--trail btn--xl">Poser une question</RouterLink>
+      <div class="closing__intro">
+        <h2 id="closing-title" class="closing__title">
+          <span class="closing__title-main">Prêt pour l'aventure ?</span>
+        </h2>
+        <p class="closing__text">
+          Peu importe ton niveau, tes objectifs ou tes hésitations, prenons le
+          temps d'en discuter. Tout commence par un échange !
+        </p>
       </div>
-      <p class="label-mono text-muted">Sans engagement · 30 min</p>
+
+      <div class="closing__panel">
+        <p class="label-mono text-primary">Le bilan</p>
+        <dl class="closing__facts">
+          <div v-for="[term, value] in bilan" :key="term" class="closing__fact">
+            <dt>{{ term }}</dt>
+            <dd>{{ value }}</dd>
+          </div>
+        </dl>
+        <div class="closing__actions">
+          <BookingLink class="btn btn--leaf btn--xl"
+            >Réserver mon bilan gratuit</BookingLink
+          >
+          <RouterLink to="/faq#contact" class="closing__link"
+            >Poser une question</RouterLink
+          >
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
 .closing {
-  padding: 5rem 0;
+  padding: 7rem 0;
   border-top: 1px solid var(--border);
   background: var(--background);
 }
 .closing__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4rem 6rem;
+  align-items: start;
+}
+
+/* Left: two-tier title (light sans over serif italic) and pitch */
+.closing__title {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  text-align: center;
-}
-.closing__title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 6vw, 3.25rem);
-  font-weight: 800;
+  font-size: clamp(3rem, 6.5vw, 5.5rem);
+  font-weight: 400;
   line-height: 1.05;
-  text-transform: uppercase;
+  text-transform: none;
 }
+.closing__title-main {
+  font-family: var(--font-sans);
+  letter-spacing: -0.04em;
+}
+
 .closing__text {
-  max-width: 34rem;
+  max-width: 30rem;
+  margin-top: 2.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: color-mix(in oklab, var(--foreground) 85%, var(--background));
+}
+
+/* Right: assessment facts and actions */
+.closing__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.closing__facts {
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+}
+.closing__fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+.closing__fact dt {
+  color: var(--muted-foreground);
+}
+.closing__fact dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
 }
 .closing__actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: 0.75rem;
+}
+.closing__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+
+@media (max-width: 900px) {
+  .closing {
+    padding: 5rem 0;
+  }
+  .closing__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .closing__text {
+    margin-top: 1.5rem;
+  }
+}
+@media (max-width: 480px) {
+  .closing__actions,
+  .closing__actions .btn {
+    width: 100%;
+  }
+  .closing__actions {
+    justify-content: center;
+  }
 }
 </style>

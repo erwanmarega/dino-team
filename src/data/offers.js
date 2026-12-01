@@ -3,17 +3,20 @@
 // Departments covered for home / outdoor and gym coaching
 const zone = '77, 92, 94'
 
+// One row of the "formulas" table on the coaching section:
+//   format / zone / price are the table columns ("price" absent shows "—");
+//   zoneLabel overrides the "Zone" column label (e.g. "Lieu" while unknown);
+//   perk is an optional line under the price; upcoming + banner mark an
+//   offer that is not available yet (banner is the badge text).
 export const fiches = [
   {
     num: '01',
     kind: 'Le coach vient à toi',
     title: 'À domicile / en extérieur',
     text: 'Entraînement directement chez toi ou en plein air à proximité de ton domicile. Je me charge du matériel et d’adapter chaque séance à ton environnement, ton niveau et tes objectifs.',
-    details: [
-      ['Format', 'Solo ou duo'],
-      ['Zone', zone],
-      ['Tarif', 'dès 40 €'],
-    ],
+    format: 'Solo ou duo',
+    zone,
+    price: 'dès 40 €',
     perk: '50 % de crédit d’impôt',
   },
   {
@@ -21,12 +24,9 @@ export const fiches = [
     kind: 'Technique & charges',
     title: 'En salle commerciale',
     text: 'Apprends à t’entraîner efficacement et à progresser en toute confiance, quel que soit ton niveau.',
-    details: [
-      ['Format', 'Individuel'],
-      ['Zone', zone],
-      ['Tarif', 'dès 40 €'],
-    ],
-    featured: true,
+    format: 'Individuel',
+    zone,
+    price: 'dès 40 €',
   },
   {
     num: '03',
@@ -34,10 +34,9 @@ export const fiches = [
     title: 'Home Gym privatisé',
     nickname: '« La Jungle »',
     text: 'Une salle privatisée dédiée à TON évolution. Pas de regard extérieur, pas de foule, juste toi et ton coach !',
-    details: [
-      ['Format', 'Individuel ou duo'],
-      ['Lieu', 'À venir'],
-    ],
+    format: 'Individuel ou duo',
+    zoneLabel: 'Lieu',
+    zone: 'À venir',
     upcoming: true,
     banner: 'Éclosion en cours',
   },

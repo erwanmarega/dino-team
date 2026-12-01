@@ -1,102 +1,122 @@
 <script setup>
-import SectionHeading from '../SectionHeading.vue'
-import BookingLink from '../BookingLink.vue'
-import { fiches, options } from '../../data/offers'
-import { useSwipeTrack } from '../../composables/useSwipeTrack'
+import { computed } from "vue";
+import BookingLink from "../BookingLink.vue";
+import { fiches, options } from "../../data/offers";
 
-// Phones: the fiches form a swipe strip (see CSS) driven by the dots
-const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
+// Footnotes shown after the options list, marked by a "*" on their option
+const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
 </script>
 
 <template>
-  <section id="fiches" class="coaching">
+  <section id="fiches" class="coaching" aria-labelledby="coaching-title">
     <div class="container">
-      <SectionHeading v-reveal kicker="II · Accompagnement">
-        <template #title>À chacun sa façon <span class="text-primary">d'évoluer</span></template>
-        <span class="coaching__lead">
-          Chaque accompagnement est unique, car il est avant tout adapté à TOI ! Tes objectifs, tes
-          besoins, tes préférences et ton quotidien sont au cœur de notre démarche. Tout commence
-          par une rencontre, un premier échange et un bilan personnalisé.
-        </span>
-      </SectionHeading>
+      <div v-reveal class="coaching__head">
+        <div class="coaching__headline">
+          <p class="label-mono text-primary">II · Accompagnement</p>
+          <h2 id="coaching-title" class="coaching__title">
+            <span class="coaching__title-lead">À chacun</span>
+            <span class="coaching__title-main">sa façon d'évoluer</span>
+          </h2>
+        </div>
+        <p class="coaching__lead">
+          Chaque accompagnement est unique, car il est avant tout adapté à TOI !
+          Tes objectifs, tes besoins, tes préférences et ton quotidien sont au
+          cœur de notre démarche. Tout commence par une rencontre, un premier
+          échange et un bilan personnalisé.
+        </p>
+      </div>
 
-      <div
-        ref="track"
-        class="fiches"
-        role="region"
-        aria-label="Accompagnements, faire défiler horizontalement"
-        tabindex="0"
-        @scroll.passive="onScroll"
-      >
-        <article
+      <div class="formulas" role="table" aria-label="Formules d'entraînement">
+        <div class="formula formulas__head" role="row">
+          <span class="label-mono text-muted" role="columnheader">N°</span>
+          <span class="label-mono text-muted" role="columnheader">Formule</span>
+          <span class="label-mono text-muted" role="columnheader">Format</span>
+          <span class="label-mono text-muted" role="columnheader">Zone</span>
+          <span class="label-mono text-muted" role="columnheader">Tarif</span>
+        </div>
+
+        <div
           v-for="(fiche, i) in fiches"
           :id="`fiche-${fiche.num}`"
           :key="fiche.num"
           v-reveal="i * 140"
-          class="fiche"
-          :class="{
-            'fiche--featured shadow-glow': fiche.featured,
-            'fiche--upcoming': fiche.upcoming,
-          }"
+          class="formula"
+          :class="{ 'formula--upcoming': fiche.upcoming }"
+          role="row"
         >
-          <div class="fiche__content">
-            <div class="fiche__meta label-mono">
-              <span class="text-primary">Fiche n°{{ fiche.num }}</span>
-              <span class="text-muted">{{ fiche.kind }}</span>
+          <span class="formula__num" role="cell">{{ fiche.num }}</span>
+          <div class="formula__main" role="cell">
+            <div class="formula__meta">
+              <span class="label-mono formula__kind">{{ fiche.kind }}</span>
+              <span v-if="fiche.upcoming" class="formula__badge label-mono">{{
+                fiche.banner
+              }}</span>
             </div>
-            <h3 class="fiche__title">
+            <h3 class="formula__title">
               {{ fiche.title }}
-              <span v-if="fiche.nickname" class="fiche__nickname label-mono text-primary">{{
+              <span v-if="fiche.nickname" class="formula__nickname">{{
                 fiche.nickname
               }}</span>
             </h3>
-            <p class="text-muted">{{ fiche.text }}</p>
-            <dl class="fiche__details">
-              <template v-for="[term, value] in fiche.details" :key="term">
-                <dt class="label-mono text-muted">{{ term }}</dt>
-                <dd>{{ value }}</dd>
-              </template>
-            </dl>
-            <p v-if="fiche.perk" class="fiche__perk label-mono">{{ fiche.perk }}</p>
+            <p class="formula__text">{{ fiche.text }}</p>
+            <span v-if="fiche.upcoming" class="sr-only"
+              >Offre à venir, pas encore disponible.</span
+            >
           </div>
-          <span v-if="fiche.upcoming" class="fiche__banner label-mono" aria-hidden="true">{{
-            fiche.banner
-          }}</span>
-          <span v-if="fiche.upcoming" class="sr-only">Offre à venir, pas encore disponible.</span>
-        </article>
+          <div class="formula__cell" role="cell">
+            <span class="formula__label label-mono">Format</span>
+            {{ fiche.format }}
+          </div>
+          <div class="formula__cell" role="cell">
+            <span class="formula__label label-mono">{{
+              fiche.zoneLabel || "Zone"
+            }}</span>
+            {{ fiche.zone }}
+          </div>
+          <div class="formula__cell formula__price" role="cell">
+            <span class="formula__label label-mono">Tarif</span>
+            <span :class="{ formula__none: !fiche.price }">{{
+              fiche.price || "—"
+            }}</span>
+            <span v-if="fiche.perk" class="formula__perk">{{
+              fiche.perk
+            }}</span>
+          </div>
+        </div>
       </div>
 
-      <div class="swipe-dots">
-        <button
-          v-for="(fiche, i) in fiches"
-          :key="fiche.num"
-          type="button"
-          class="swipe-dots__dot"
-          :class="{ 'swipe-dots__dot--on': active === i }"
-          :aria-label="`Afficher la fiche ${fiche.title}`"
-          :aria-current="active === i ? 'true' : undefined"
-          @click="goTo(i)"
-        ></button>
-      </div>
-
-      <div v-reveal class="options">
-        <h3 class="options__title">Au-delà de l'entraînement</h3>
-        <ul class="options__list">
-          <li v-for="o in options" :key="o.title" class="option">
-            <div class="option__main">
-              <span class="option__name">{{ o.title }}</span>
-              <span class="text-muted option__text">{{ o.text }}</span>
-              <small v-if="o.note" class="text-muted option__note">{{ o.note }}</small>
+      <div v-reveal class="more">
+        <h2 class="more__title">Au-delà de <em>l'entraînement</em></h2>
+        <div>
+          <dl class="more__list">
+            <div v-for="o in options" :key="o.title" class="more__item">
+              <dt class="more__term">
+                <span class="more__name"
+                  >{{ o.title
+                  }}<sup v-if="o.note" class="text-primary">*</sup></span
+                >
+                <span class="more__leader" aria-hidden="true"></span>
+                <span class="label-mono text-primary more__tag">{{
+                  o.tag
+                }}</span>
+              </dt>
+              <dd class="more__text">{{ o.text }}</dd>
             </div>
-            <span class="label-mono text-primary option__tag">{{ o.tag }}</span>
-          </li>
-        </ul>
+          </dl>
+          <p v-for="note in notes" :key="note" class="more__note">
+            <span class="text-primary">*</span> {{ note }}
+          </p>
+        </div>
       </div>
 
-      <div v-reveal class="coaching__cta">
-        <p class="coaching__cta-text">Et si ton aventure commençait aujourd'hui ?</p>
-        <BookingLink class="btn btn--leaf btn--xl">Réserver mon bilan gratuit</BookingLink>
-        <p class="label-mono text-muted">Sans engagement · 30 min</p>
+      <div v-reveal class="cta">
+        <h3 class="cta__text">Et si ton aventure commençait aujourd'hui ?</h3>
+        <div class="cta__action">
+          <BookingLink class="btn btn--leaf btn--xl"
+            >Réserver mon bilan gratuit</BookingLink
+          >
+          <p class="label-mono text-muted">Sans engagement · 30 min</p>
+        </div>
       </div>
     </div>
   </section>
@@ -109,88 +129,6 @@ const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
   background: var(--background);
   scroll-margin-top: 4rem;
 }
-.coaching__lead {
-  color: var(--foreground);
-}
-.fiches {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 1rem;
-  margin-top: 3rem;
-}
-.swipe-dots {
-  display: none;
-}
-/* Phones: one fiche at a time with the next one peeking in, instead of a
-   1000px-tall stack. Bleeds to the screen edges (container padding). */
-@media (max-width: 639px) {
-  .fiches {
-    display: flex;
-    margin-inline: -1.5rem;
-    padding: 0.5rem 1.5rem;
-    margin-top: 2.25rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 1.5rem;
-    scrollbar-width: none;
-  }
-  .fiches::-webkit-scrollbar {
-    display: none;
-  }
-  .fiches:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: -2px;
-  }
-  .fiches > .fiche {
-    flex: 0 0 85%;
-    scroll-snap-align: start;
-  }
-  /* The scroller clips the glow into a hard edge: keep only the green border */
-  .fiches > .fiche--featured {
-    box-shadow: none;
-  }
-  .swipe-dots {
-    display: flex;
-    margin-top: 0.25rem;
-  }
-}
-.fiche {
-  position: relative;
-  overflow: hidden;
-  padding: 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
-  scroll-margin-top: 100px;
-}
-.fiche__content {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  height: 100%;
-}
-.fiche--upcoming {
-  border-color: var(--border);
-}
-.fiche--upcoming .fiche__content {
-  opacity: 0.55;
-  filter: grayscale(1);
-}
-.fiche__banner {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 150%;
-  padding: 0.6rem 0;
-  font-size: 0.875rem;
-  font-weight: 700;
-  text-align: center;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  transform: translate(-50%, -50%) rotate(-25deg);
-  pointer-events: none;
-}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -199,168 +137,340 @@ const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-.fiche--featured {
-  border-color: color-mix(in oklab, var(--primary) 60%, transparent);
+.more__title {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  text-transform: none;
 }
-.fiche__meta {
+.more__title em {
+  font-style: italic;
+}
+
+/* Header: kicker, two-tier title (small serif italic over large light sans),
+   then the lead right under it */
+.coaching__head {
   display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
+  flex-direction: column;
+  gap: 2rem;
 }
-.fiche__title {
-  font-size: 1.875rem;
-  font-weight: 700;
+.coaching__headline {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
-.fiche__details {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.5rem 1rem;
-  margin: auto 0 0;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.875rem;
+.coaching__title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-transform: none;
 }
-.fiche__details dd {
-  margin: 0;
-  font-weight: 500;
-}
-.fiche__nickname {
-  display: block;
-  margin-top: 0.375rem;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-}
-/* Bottom-right badge under the details (e.g. tax credit) */
-.fiche__perk {
-  align-self: flex-end;
-  margin: -0.25rem 0 0;
-  padding: 0.25rem 0.625rem;
-  border: 1px solid color-mix(in oklab, var(--primary) 60%, transparent);
-  border-radius: 999px;
-  font-size: 0.6875rem;
+.coaching__title-lead {
+  font-family: var(--font-serif);
+  font-size: 2.75rem;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.1;
   color: var(--primary);
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .fiche:not(.fiche--upcoming):hover {
-    translate: 0 -4px;
-  }
+.coaching__title-main {
+  font-family: var(--font-sans);
+  font-size: 6rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
-/* Fiche targeted by its anchor (#fiche-01…) */
-.fiche:target {
-  animation: fiche-ping 1.4s ease-out;
+.coaching__lead {
+  max-width: 36rem;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: color-mix(in oklab, var(--foreground) 85%, var(--background));
 }
-@keyframes fiche-ping {
+
+/* Formulas table */
+.formulas {
+  margin-top: 5.5rem;
+}
+.formula {
+  display: grid;
+  grid-template-columns:
+    4.5rem minmax(0, 2.2fr) minmax(0, 0.8fr) minmax(0, 0.8fr)
+    minmax(0, 0.9fr);
+  gap: 2rem;
+  align-items: start;
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 100px;
+}
+.formula:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.formulas__head {
+  padding: 0 0 1rem;
+  border-top: 0;
+}
+.formula__num {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--primary);
+}
+.formula__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.formula__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.formula__kind {
+  color: var(--muted-foreground);
+}
+.formula__badge {
+  padding: 0.25rem 0.5rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.formula__title {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  line-height: 1.05;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.formula__nickname {
+  color: var(--muted-foreground);
+}
+.formula__text {
+  max-width: 32.5rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+}
+.formula__cell {
+  font-size: 1rem;
+}
+.formula__label {
+  display: none;
+  margin-bottom: 0.375rem;
+  color: var(--muted-foreground);
+}
+.formula__price {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.formula__price .formula__label {
+  margin-bottom: 0;
+}
+.formula__perk {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--primary);
+}
+.formula__none {
+  color: var(--muted-foreground);
+}
+/* Not available yet: dimmer, no filter or banner */
+.formula--upcoming .formula__num {
+  color: color-mix(in oklab, var(--primary) 45%, var(--background));
+}
+.formula--upcoming .formula__title,
+.formula--upcoming .formula__cell {
+  color: color-mix(in oklab, var(--foreground) 80%, var(--background));
+}
+.formula--upcoming .formula__nickname,
+.formula--upcoming .formula__text,
+.formula--upcoming .formula__kind {
+  color: color-mix(in oklab, var(--muted-foreground) 90%, var(--background));
+}
+/* Row targeted by its anchor (#fiche-01…) */
+.formula:target {
+  animation: formula-flash 1.6s ease-out;
+}
+@keyframes formula-flash {
   0%,
   30% {
-    box-shadow: 0 0 0 3px var(--primary);
+    background: color-mix(in oklab, var(--primary) 14%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 14%, transparent);
   }
   100% {
+    background: transparent;
     box-shadow: 0 0 0 3px transparent;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fiche:target {
+  .formula:target {
     animation: none;
-    box-shadow: 0 0 0 3px var(--primary);
+    background: color-mix(in oklab, var(--primary) 10%, transparent);
   }
 }
 
-.options {
-  margin-top: 3rem;
-}
-/* Phones: one bordered list with dividers instead of separate cards */
-@media (max-width: 639px) {
-  .options {
-    margin-top: 2.5rem;
-  }
-  .options .options__list {
-    gap: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
-  }
-  .options .option {
-    border: 0;
-    border-radius: 0;
-    background: none;
-  }
-  .options .option + .option {
-    border-top: 1px solid var(--border);
-  }
-  /* Title + tag on one row, description below at full width */
-  .options .option {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.25rem 0.75rem;
-  }
-  .options .option__main {
-    display: contents;
-  }
-  .options .option__text {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .options .option__note {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
-}
-.options__title {
-  margin-bottom: 1rem;
-  font-size: 1.75rem;
-  font-weight: 700;
-}
-.options__list {
+/* Beyond training */
+.more {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 4rem;
+  margin-top: 8.75rem;
 }
-.option {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
+.more__title {
+  font-size: 3.5rem;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
 }
-.option__main {
+.more__list {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  margin: 0;
 }
-.option__name {
+.more__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 2rem 0;
+  border-top: 1px solid var(--border);
+}
+.more__item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.more__term {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+.more__name {
+  font-size: 1.375rem;
   font-weight: 600;
+  min-width: 0;
 }
-.option__text {
+.more__name sup {
   font-size: 0.875rem;
 }
-.option__note {
-  margin-top: 0.375rem;
-  font-size: 0.6875rem;
-  font-style: italic;
-  line-height: 1.4;
-  opacity: 0.8;
+.more__leader {
+  flex: 1 1 0;
+  min-width: 0;
+  border-bottom: 1px dotted var(--border);
+  transform: translateY(-0.3rem);
 }
-.option__tag {
+.more__tag {
   flex-shrink: 0;
+  font-size: 0.8125rem;
 }
-.coaching__cta {
+.more__text {
+  max-width: 37.5rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+}
+.more__note {
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+/* CTA */
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  margin-top: 8.75rem;
+  padding-top: 3.5rem;
+  border-top: 1px solid var(--primary);
+}
+.cta__text {
+  max-width: 40rem;
+  font-size: 3rem;
+}
+.cta__action {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.875rem;
-  margin-top: 3.5rem;
-  text-align: center;
+  align-items: flex-start;
+  gap: 0.75rem;
 }
-.coaching__cta-text {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
+
+@media (max-width: 900px) {
+  .coaching {
+    padding: 4rem 0;
+  }
+  .coaching__head,
+  .more {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  .coaching__title-lead {
+    font-size: 2rem;
+  }
+  .coaching__title-main {
+    font-size: 3.75rem;
+  }
+  .more__title {
+    font-size: 2.75rem;
+  }
+  .formulas {
+    margin-top: 3rem;
+  }
+  .formula {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+    padding: 2rem 0;
+  }
+  .formula__num,
+  .formula__main {
+    grid-column: 1 / -1;
+  }
+  .formulas__head {
+    display: none;
+  }
+  .formula__label {
+    display: block;
+  }
+  .formula__title {
+    font-size: 1.875rem;
+  }
+  .more {
+    margin-top: 5rem;
+  }
+  .more__item {
+    padding: 1.5rem 0;
+  }
+  .more__item:first-child {
+    padding-top: 0;
+  }
+  .cta {
+    margin-top: 5rem;
+    padding-top: 2.5rem;
+    gap: 2rem;
+  }
+  .cta__text {
+    font-size: 2.25rem;
+  }
+}
+@media (max-width: 480px) {
+  .coaching__title-lead {
+    font-size: 1.625rem;
+  }
+  .coaching__title-main {
+    font-size: 2.625rem;
+  }
+  .more__term {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+  .more__name {
+    font-size: 1.25rem;
+  }
+  .cta__action,
+  .cta__action .btn {
+    width: 100%;
+  }
 }
 </style>
