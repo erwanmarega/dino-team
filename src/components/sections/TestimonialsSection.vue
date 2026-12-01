@@ -1,8 +1,9 @@
 <script setup>
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import SectionHeading from '../SectionHeading.vue'
 import { site } from '../../config/site'
 import { testimonials } from '../../data/testimonials'
+import { useSwipeTrack } from '../../composables/useSwipeTrack'
 
 // Keep the section short: only the most recent reviews, the full list lives on
 // Google (buttons below). Entries without `published` go last; the sort is stable.
@@ -12,10 +13,30 @@ const visible = testimonials
   .sort((a, b) => (b.published || '').localeCompare(a.published || ''))
   .slice(0, MAX_TESTIMONIALS)
 
-// Long reviews are clamped in the card; the full text opens in a dialog so the
-// grid layout never changes.
-const LONG_REVIEW = 320
-const isLong = (t) => (t.citation || '').length > LONG_REVIEW
+// Every review is clamped in the card (fewer lines on mobile, see CSS); the
+// "Lire la suite" button shows only when the clamp actually hides text, which
+// depends on the card width, so it is measured rather than guessed from length.
+const quoteEls = ref([])
+const clamped = ref([])
+function measureQuotes() {
+  clamped.value = quoteEls.value.map((el) => !!el && el.scrollHeight > el.clientHeight + 1)
+}
+
+// Below 1024px the cards form a horizontal swipe strip; the dots track and
+// drive the card in view.
+const { track, active, onScroll: onTrackScroll, goTo } = useSwipeTrack(() => visible.length)
+
+let resizeObserver
+onMounted(() => {
+  measureQuotes()
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(measureQuotes)
+    quoteEls.value.forEach((el) => el && resizeObserver.observe(el))
+  }
+  // Web fonts change line breaks once loaded
+  document.fonts?.ready.then(measureQuotes)
+})
+onBeforeUnmount(() => resizeObserver?.disconnect())
 
 // Display label derived from the card position: Avis 01, Avis 02...
 const reviewLabel = (i) => `Avis ${String(i + 1).padStart(2, '0')}`
@@ -53,7 +74,14 @@ function onDialogClick(event) {
         Ce que les clients disent de leur accompagnement, en avis Google.
       </SectionHeading>
 
-      <div class="cards">
+      <div
+        ref="track"
+        class="cards"
+        role="region"
+        aria-label="Avis clients, faire défiler horizontalement"
+        tabindex="0"
+        @scroll.passive="onTrackScroll"
+      >
         <figure v-for="(t, i) in visible" :key="t.num" v-reveal="i * 140" class="tcard">
           <!-- Before / after pair, only when both photos are provided -->
           <div v-if="t.photoBefore && t.photoAfter" class="tcard__photos">
@@ -87,11 +115,11 @@ function onDialogClick(event) {
               <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z" />
             </svg>
 
-            <blockquote class="tcard__quote" :class="{ 'tcard__quote--clamped': isLong(t) }">
-              <p>{{ t.citation }}</p>
+            <blockquote class="tcard__quote">
+              <p :ref="(el) => (quoteEls[i] = el)">{{ t.citation }}</p>
             </blockquote>
             <button
-              v-if="isLong(t)"
+              v-if="clamped[i]"
               type="button"
               class="tcard__more"
               aria-haspopup="dialog"
@@ -120,6 +148,19 @@ function onDialogClick(event) {
             </figcaption>
           </div>
         </figure>
+      </div>
+
+      <div v-if="visible.length > 1" class="swipe-dots">
+        <button
+          v-for="(t, i) in visible"
+          :key="t.num"
+          type="button"
+          class="swipe-dots__dot"
+          :class="{ 'swipe-dots__dot--on': active === i }"
+          :aria-label="`Afficher ${reviewLabel(i)}`"
+          :aria-current="active === i ? 'true' : undefined"
+          @click="goTo(i)"
+        ></button>
       </div>
 
       <div
@@ -229,14 +270,51 @@ function onDialogClick(event) {
   flex-direction: column;
   gap: 2.5rem;
 }
+/* Mobile / tablet: horizontal swipe strip with the next card peeking in, so the
+   section stays one card tall. Bleeds to the screen edges (container padding). */
 .cards {
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
   gap: 1rem;
+  margin-inline: -1.5rem;
+  padding: 0.5rem 1.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.5rem;
+  scrollbar-width: none;
+}
+.cards::-webkit-scrollbar {
+  display: none;
+}
+.cards:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.cards > .tcard {
+  flex: 0 0 min(85%, 24rem);
+  scroll-snap-align: start;
+}
+.swipe-dots {
+  /* Pulled closer to the cards than the section's 2.5rem gap */
+  margin-top: -1.75rem;
+}
+@media (min-width: 768px) {
+  .cards {
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+    scroll-padding-inline: 2rem;
+  }
 }
 @media (min-width: 1024px) {
   .cards {
+    display: grid;
     grid-template-columns: repeat(3, 1fr);
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .swipe-dots {
+    display: none;
   }
 }
 .tcard {
@@ -337,12 +415,18 @@ function onDialogClick(event) {
 .tcard__quote p {
   white-space: pre-line;
 }
-.tcard__quote--clamped p {
+.tcard__quote p {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  line-clamp: 5;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
   overflow: hidden;
+}
+@media (min-width: 1024px) {
+  .tcard__quote p {
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+  }
 }
 .tcard__more {
   align-self: flex-start;

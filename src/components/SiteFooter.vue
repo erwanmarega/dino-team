@@ -154,6 +154,18 @@ const legal = [
 .footer__list--contact {
   gap: 0.75rem;
 }
+/* Touch screens: 44px-tall tap targets; the row height replaces the list gap */
+@media (pointer: coarse) {
+  .footer__list,
+  .footer__list--contact {
+    gap: 0;
+  }
+  .footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
 .footer__link {
   color: var(--muted-foreground);
   transition: color 0.2s;

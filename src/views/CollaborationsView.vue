@@ -327,6 +327,29 @@ const currentCategory = computed(
   gap: 0.5rem;
   margin-top: 2rem;
 }
+/* Phones: one swipeable row of filters instead of three wrapped rows */
+@media (max-width: 639px) {
+  .filters {
+    flex-wrap: nowrap;
+    margin-inline: -1.5rem;
+    /* Extra end padding so the last pill clears the fade once scrolled */
+    padding: 0 4rem 0 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Fade the right edge to hint that the row scrolls */
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+  .filter {
+    flex: none;
+  }
+  /* Raised specificity: .join is declared further down */
+  .grid .join {
+    min-height: 10rem;
+  }
+}
 .filter {
   display: inline-flex;
   align-items: center;

@@ -2,6 +2,10 @@
 import SectionHeading from '../SectionHeading.vue'
 import BookingLink from '../BookingLink.vue'
 import { fiches, options, infos } from '../../data/offers'
+import { useSwipeTrack } from '../../composables/useSwipeTrack'
+
+// Phones: the fiches form a swipe strip (see CSS) driven by the dots
+const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
 </script>
 
 <template>
@@ -15,7 +19,14 @@ import { fiches, options, infos } from '../../data/offers'
         </span>
       </SectionHeading>
 
-      <div class="fiches">
+      <div
+        ref="track"
+        class="fiches"
+        role="region"
+        aria-label="Formules, faire défiler horizontalement"
+        tabindex="0"
+        @scroll.passive="onScroll"
+      >
         <article
           v-for="(fiche, i) in fiches"
           :id="`fiche-${fiche.num}`"
@@ -44,6 +55,19 @@ import { fiches, options, infos } from '../../data/offers'
           <span v-if="fiche.upcoming" class="fiche__banner label-mono" aria-hidden="true">À venir</span>
           <span v-if="fiche.upcoming" class="sr-only">Offre à venir, pas encore disponible.</span>
         </article>
+      </div>
+
+      <div class="swipe-dots">
+        <button
+          v-for="(fiche, i) in fiches"
+          :key="fiche.num"
+          type="button"
+          class="swipe-dots__dot"
+          :class="{ 'swipe-dots__dot--on': active === i }"
+          :aria-label="`Afficher la fiche ${fiche.title}`"
+          :aria-current="active === i ? 'true' : undefined"
+          @click="goTo(i)"
+        ></button>
       </div>
 
       <div v-reveal class="options">
@@ -89,6 +113,43 @@ import { fiches, options, infos } from '../../data/offers'
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 1rem;
   margin-top: 3rem;
+}
+.swipe-dots {
+  display: none;
+}
+/* Phones: one fiche at a time with the next one peeking in, instead of a
+   1000px-tall stack. Bleeds to the screen edges (container padding). */
+@media (max-width: 639px) {
+  .fiches {
+    display: flex;
+    margin-inline: -1.5rem;
+    padding: 0.5rem 1.5rem;
+    margin-top: 2.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.5rem;
+    scrollbar-width: none;
+  }
+  .fiches::-webkit-scrollbar {
+    display: none;
+  }
+  .fiches:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+  .fiches > .fiche {
+    flex: 0 0 85%;
+    scroll-snap-align: start;
+  }
+  /* The scroller clips the glow into a hard edge: keep only the green border */
+  .fiches > .fiche--featured {
+    box-shadow: none;
+  }
+  .swipe-dots {
+    display: flex;
+    margin-top: 0.25rem;
+  }
 }
 .fiche {
   position: relative;
@@ -186,6 +247,39 @@ import { fiches, options, infos } from '../../data/offers'
 
 .options {
   margin-top: 3rem;
+}
+/* Phones: one bordered list with dividers instead of separate cards */
+@media (max-width: 639px) {
+  .options {
+    margin-top: 2.5rem;
+  }
+  .options .options__list {
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .options .option {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .options .option + .option {
+    border-top: 1px solid var(--border);
+  }
+  /* Title + tag on one row, description below at full width */
+  .options .option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+  }
+  .options .option__main {
+    display: contents;
+  }
+  .options .option__text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 .options__title {
   margin-bottom: 1rem;
