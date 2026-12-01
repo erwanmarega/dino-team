@@ -29,7 +29,14 @@
  *   .card                 rounded border bg-card
  *   .btn + .btn--leaf | .btn--trail, size .btn--xl
  *   .animate-rise .animate-drift
- *   .reveal*              scroll reveal (v-reveal directive)
+ *   .reveal*              scroll reveal (v-reveal directive); variants up, left,
+ *                         right, fade, scale, blur, slam
+ *   v-reveal-stagger      children reveal one after the other (uses .reveal*)
+ *   .lines                mask line reveal for headings (v-lines directive)
+ *   v-parallax            sets --parallax-y (px); compose it in your transform:
+ *                         transform: translateY(var(--parallax-y, 0px))
+ *   v-count-up            animated number (see directives/countUp.js)
+ *   .hover-lift           subtle hover raise + primary border tint (hover devices)
  */
 
 :root {
@@ -386,6 +393,23 @@ a:not(.btn):hover {
   transform: translateX(60px);
 }
 
+.reveal--fade {
+  transform: none;
+}
+
+.reveal--scale {
+  transform: scale(0.94);
+}
+
+.reveal--blur {
+  filter: blur(6px);
+  transition-property: opacity, transform, filter, translate, box-shadow, border-color;
+  transition-duration: 0.7s, 0.8s, 0.8s, 0.3s, 0.3s, 0.3s;
+  transition-timing-function: ease, cubic-bezier(0.2, 0.7, 0.2, 1), ease, ease, ease, ease;
+  transition-delay:
+    var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0s, 0s, 0s;
+}
+
 .reveal--slam {
   transform: scale(1.18);
   transition-timing-function: ease, cubic-bezier(0.2, 1.4, 0.4, 1), ease, ease, ease;
@@ -394,6 +418,54 @@ a:not(.btn):hover {
 .reveal.is-visible {
   opacity: 1;
   transform: none;
+}
+
+.reveal--blur.is-visible {
+  filter: none;
+}
+
+/* Mask line reveal (v-lines directive). */
+.lines__line {
+  display: block;
+  overflow: hidden;
+  /* room for descenders without shifting the layout */
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.lines__inner {
+  display: block;
+  transform: translateY(105%);
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--line-delay, 0ms);
+}
+
+.lines.is-visible .lines__inner {
+  transform: none;
+}
+
+/* Parallax (v-parallax directive): components read --parallax-y themselves. */
+[data-parallax] {
+  will-change: transform;
+}
+
+/* Count-up (v-count-up directive): fixed digit width, no jitter while counting. */
+[data-count-up] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle hover micro-interaction. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hover-lift {
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklch, var(--primary) 45%, var(--border));
+  }
 }
 
 /* ---------- Reduced motion ---------- */
@@ -413,6 +485,20 @@ a:not(.btn):hover {
 
   .reveal {
     transform: none !important;
+    filter: none !important;
     transition: opacity 0.4s ease;
+  }
+
+  .lines__inner {
+    transform: none !important;
+    transition: none;
+  }
+
+  [data-parallax] {
+    will-change: auto;
+  }
+
+  .hover-lift:hover {
+    transform: none;
   }
 }

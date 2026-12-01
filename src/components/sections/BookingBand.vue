@@ -11,20 +11,20 @@ const bilan = [
 
 <template>
   <section class="closing" aria-labelledby="closing-title">
-    <div v-reveal class="container closing__inner">
+    <div class="container closing__inner">
       <div class="closing__intro">
-        <h2 id="closing-title" class="closing__title">
+        <h2 id="closing-title" v-lines class="closing__title">
           <span class="closing__title-main">Prêt pour l'aventure ?</span>
         </h2>
-        <p class="closing__text">
+        <p v-reveal="{ variant: 'up', delay: 250 }" class="closing__text">
           Peu importe ton niveau, tes objectifs ou tes hésitations, prenons le
           temps d'en discuter. Tout commence par un échange !
         </p>
       </div>
 
-      <div class="closing__panel">
+      <div v-reveal="{ variant: 'right', delay: 150 }" class="closing__panel">
         <p class="label-mono text-primary">Le bilan</p>
-        <dl class="closing__facts">
+        <dl v-reveal-stagger="{ step: 110, start: 400 }" class="closing__facts">
           <div v-for="[term, value] in bilan" :key="term" class="closing__fact">
             <dt>{{ term }}</dt>
             <dd>{{ value }}</dd>
@@ -45,6 +45,7 @@ const bilan = [
 
 <style scoped>
 .closing {
+  overflow-x: clip;
   padding: 7rem 0;
   border-top: 1px solid var(--border);
   background: var(--background);
@@ -119,6 +120,24 @@ const bilan = [
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.35em;
+}
+
+/* One soft glow pulse on the main button once the panel is revealed */
+.closing__panel.is-visible .closing__actions .btn {
+  animation: closing-glow 2.2s ease-out 1.1s 1;
+}
+@keyframes closing-glow {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 16px color-mix(in oklab, var(--primary) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .closing__panel.is-visible .closing__actions .btn {
+    animation: none;
+  }
 }
 
 @media (max-width: 900px) {

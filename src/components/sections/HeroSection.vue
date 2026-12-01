@@ -32,17 +32,18 @@ const goals = [
 <template>
   <SceneSection
     id="top"
+    parallax
     :image="forestRails"
     alt="Rails envahis par la jungle"
     class="hero"
   >
     <div class="container hero__grid">
-      <div class="hero__copy animate-rise">
-        <p class="label-mono text-primary">
+      <div class="hero__copy">
+        <p class="hero-in label-mono text-primary" style="--i: 0">
           00 — Coaching sportif · Entrée dans l'univers DinoTeam
         </p>
-        <h1 class="hero__title">Chaque évolution est unique</h1>
-        <p class="hero__text">
+        <h1 class="hero-in hero__title" style="--i: 1">Chaque évolution est unique</h1>
+        <p class="hero-in hero__text" style="--i: 2">
           Bienvenue dans l'univers DinoTeam. Je suis {{ firstName }}, fondateur
           de la marque et coach sportif diplômé. J'ai la conviction que chacun
           peut progresser, peu importe qui il est et d'où il part ! Mon rôle est
@@ -50,7 +51,8 @@ const goals = [
           que tu y prennes du plaisir !
         </p>
         <svg
-          class="lifeline"
+          class="hero-in lifeline"
+          style="--i: 3"
           viewBox="0 0 320 40"
           preserveAspectRatio="none"
           fill="none"
@@ -69,8 +71,8 @@ const goals = [
             d="M0 20H80L88 20L94 6L101 34L107 20H140L146 20L152 4L160 36L166 20H320"
           />
         </svg>
-        <ul class="goals" aria-label="Objectifs">
-          <li v-for="g in goals" :key="g.key" class="glass goal label-mono">
+        <ul class="hero-in goals" style="--i: 4" aria-label="Objectifs">
+          <li v-for="g in goals" :key="g.key" class="glass goal hover-lift label-mono">
             <svg
               class="goal__icon"
               viewBox="0 0 24 24"
@@ -104,7 +106,7 @@ const goals = [
             {{ g.label }}
           </li>
         </ul>
-        <div class="hero__cta">
+        <div class="hero-in hero__cta" style="--i: 5">
           <div class="hero__actions">
             <BookingLink class="btn btn--leaf btn--xl"
               >Réserver mon bilan gratuit</BookingLink
@@ -112,17 +114,18 @@ const goals = [
           </div>
           <p class="label-mono text-muted">Sans engagement · 30 min</p>
         </div>
-        <dl class="hero__creds">
-          <div v-for="c in creds" :key="c.term" class="glass cred">
+        <dl class="hero-in hero__creds" style="--i: 6">
+          <div v-for="c in creds" :key="c.term" class="glass cred hover-lift">
             <dt class="label-mono text-primary">{{ c.term }}</dt>
             <dd>{{ c.value }}</dd>
           </div>
         </dl>
       </div>
 
-      <figure class="hero__photo animate-rise">
+      <figure class="hero__photo">
         <div class="hero__frame">
           <img
+            v-parallax="-0.03"
             :src="coachPhoto"
             :alt="`${firstName}, coach sportif DinoTeam, bras fléchis`"
             class="hero__img"
@@ -309,6 +312,67 @@ const goals = [
   max-width: 28rem;
   margin: 0 auto;
 }
+/* Entrance on page load (CSS only, no observer). `backwards` keeps the resting
+   state untouched afterwards so hover transforms are never overridden. */
+.hero-in {
+  animation: hero-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(0.05s + var(--i, 0) * 0.08s);
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.hero__frame {
+  animation: hero-frame 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards;
+}
+@keyframes hero-frame {
+  from {
+    opacity: 0;
+    clip-path: inset(5% 5% 5% 5% round var(--radius));
+    transform: scale(1.03);
+  }
+  to {
+    clip-path: inset(0 round var(--radius));
+  }
+}
+.specimen {
+  animation: hero-specimen 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.65s backwards;
+}
+@keyframes hero-specimen {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+/* Parallax photo: oversized inside the frame so edges never show */
+.hero__img[data-parallax] {
+  transform: translateY(var(--parallax-y, 0px)) scale(1.1);
+  will-change: transform;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .specimen {
+    transition: translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+      rotate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s ease;
+  }
+  .specimen:hover {
+    translate: 0 -3px;
+    rotate: -0.4deg;
+    border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+  .hero__actions :deep(.btn--leaf) {
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s,
+      box-shadow 0.3s ease, translate 0.2s ease;
+  }
+  .hero__actions :deep(.btn--leaf:hover) {
+    box-shadow: var(--shadow-glow), 0 8px 28px -6px var(--primary);
+  }
+  .hero__actions :deep(.btn--leaf:active) {
+    translate: 0 0;
+  }
+}
+
 /* Colour-grade the sunny pool photo so it sits in the dark jungle decor:
    muted, green-tinted, vignetted and fading into the scene at the bottom. */
 .hero__frame {
@@ -433,8 +497,9 @@ const goals = [
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero__copy,
-  .hero__photo {
+  .hero-in,
+  .hero__frame,
+  .specimen {
     animation: none;
   }
   .lifeline__path {
