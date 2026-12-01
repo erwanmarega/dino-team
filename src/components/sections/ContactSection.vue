@@ -196,7 +196,8 @@ const submit = async () => {
   background: transparent;
   color: var(--foreground);
   font: inherit;
-  font-size: 0.95rem;
+  /* 16px minimum: below that, iOS Safari zooms the page on focus */
+  font-size: 1rem;
 }
 textarea.field__input {
   resize: vertical;

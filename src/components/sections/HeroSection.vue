@@ -177,7 +177,9 @@ const goals = [
   max-width: 28rem;
   margin-top: 1.5rem;
   font-size: 1.0625rem;
-  color: var(--muted-foreground);
+  /* Lighter than --muted-foreground: it sits on a photo, not a flat surface */
+  color: color-mix(in oklab, var(--foreground) 85%, transparent);
+  text-shadow: 0 1px 12px oklch(0.13 0.008 155 / 0.6);
 }
 .lifeline {
   display: block;
@@ -391,6 +393,20 @@ const goals = [
   color: var(--foreground);
 }
 
+/* Phones: tighter stack so the photo comes sooner (goal badges 2x2) */
+@media (max-width: 639px) {
+  .goals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .goal {
+    padding: 0.5rem 0.625rem;
+    letter-spacing: 0.04em;
+  }
+  .hero__creds {
+    margin-top: 1.5rem;
+  }
+}
 @media (min-width: 640px) {
   .hero__title {
     font-size: 6rem;
