@@ -9,7 +9,7 @@ import BookingBand from '../components/sections/BookingBand.vue'
   <div>
     <!-- I: présentation (scene, specimen card, diplômes) -->
     <HeroSection />
-    <!-- II: formules et tarifs -->
+    <!-- II: accompagnement -->
     <CoachingSection />
     <!-- III: témoignages et évolutions -->
     <TestimonialsSection />

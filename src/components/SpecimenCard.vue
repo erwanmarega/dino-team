@@ -29,7 +29,7 @@ const socials = computed(() =>
 </script>
 
 <template>
-  <article class="spec glass shadow-card">
+  <article class="spec glass shadow-card" :class="{ 'spec--gold': partner.gold }">
     <div class="spec__head">
       <span class="label-mono text-primary">Partenaire {{ partner.num }}</span>
       <span class="label-mono text-muted">{{ code }}</span>
@@ -228,10 +228,24 @@ const socials = computed(() =>
     min-height: 2.75rem;
   }
 }
+/* Highlighted partner: gold frame and soft gold glow */
+.spec--gold {
+  --gold: oklch(0.82 0.13 85);
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--gold) 35%, transparent),
+    0 0 28px -6px color-mix(in oklab, var(--gold) 55%, transparent);
+}
+.spec--gold .spec__head {
+  border-bottom-color: color-mix(in oklab, var(--gold) 40%, transparent);
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .spec:hover {
     translate: 0 -6px;
     border-color: var(--primary);
+  }
+  .spec--gold:hover {
+    border-color: var(--gold);
   }
 }
 </style>

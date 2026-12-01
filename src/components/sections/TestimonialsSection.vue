@@ -70,8 +70,9 @@ function onDialogClick(event) {
   <section id="temoignages" class="fouilles bg-forest-gradient">
     <div class="container fouilles__inner">
       <SectionHeading v-reveal kicker="III · Témoignages">
-        <template #title>Ils évoluent <span class="text-primary">à leur rythme</span></template>
-        Ce que les clients disent de leur accompagnement, en avis Google.
+        <template #title>Leur aventure. <span class="text-primary">Leurs mots.</span></template>
+        Parce que leur ressenti compte autant que leur progression, découvre les expériences de
+        celles et ceux qui ont rejoint l'aventure DinoTeam.
       </SectionHeading>
 
       <div

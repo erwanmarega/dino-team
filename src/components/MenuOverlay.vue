@@ -14,7 +14,7 @@ const emit = defineEmits(['close'])
 // Scene photo and blurb per rubric number
 const scenes = { '00': forestRails, '01': boutique, '02': river, '03': clearing }
 const blurbs = {
-  '00': "L'entrée dans l'univers DinoTeam : coaching, formules et évolutions.",
+  '00': "L'entrée dans l'univers DinoTeam : coaching, accompagnements et témoignages.",
   '01': 'Vêtements et accessoires de la collection DinoTeam.',
   '02': 'Le réseau de professionnels qui partagent nos valeurs.',
   '03': 'Questions fréquentes, réseaux sociaux et contact.',
@@ -120,7 +120,25 @@ onBeforeUnmount(release)
             class="menu__item"
             :style="{ transitionDelay: open ? `${120 + i * 70}ms` : '0ms' }"
           >
+            <!-- Rubric not open yet (e.g. the shop): shown dimmed, not a link -->
+            <div
+              v-if="r.locked"
+              class="menu__link is-locked"
+              @mouseenter="hover = r.num"
+            >
+              <span class="menu__num label-mono">{{ r.num }}</span>
+              <span class="menu__text">
+                <span class="menu__label-row">
+                  <span class="menu__label">{{ r.label }}</span>
+                  <span class="menu__soon label-mono">
+                    <span class="menu__soon-dot" aria-hidden="true"></span>Éclosion en cours
+                  </span>
+                </span>
+                <span class="menu__blurb">En train d'éclore : la boutique arrive très bientôt.</span>
+              </span>
+            </div>
             <RouterLink
+              v-else
               :to="r.to"
               class="menu__link"
               :class="{ 'is-current': r.num === current }"
@@ -283,6 +301,48 @@ onBeforeUnmount(release)
 .menu__link:hover .menu__arrow {
   transform: translate(0.25rem, -0.25rem);
   color: var(--primary);
+}
+/* Locked rubric: dimmed, no hover highlight, "hatching" badge next to the label */
+.menu__link.is-locked {
+  cursor: not-allowed;
+}
+.menu__link.is-locked .menu__num,
+.menu__link.is-locked .menu__label {
+  color: color-mix(in oklab, var(--foreground) 35%, transparent);
+}
+.menu__label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.menu__soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px dashed color-mix(in oklab, var(--primary) 60%, transparent);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.menu__soon-dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: menu-soon-blink 1.6s ease-in-out infinite;
+}
+@keyframes menu-soon-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu__soon-dot {
+    animation: none;
+  }
 }
 .menu__foot {
   display: flex;

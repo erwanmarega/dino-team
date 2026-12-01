@@ -16,7 +16,7 @@ export const legal = {
     {
       heading: "Carte professionnelle d'éducateur sportif",
       paragraphs: [
-        "Carte professionnelle d'éducateur sportif n° [N°], délivrée par [PRÉFECTURE / DÉPARTEMENT] le [DATE].",
+        "Carte professionnelle d'éducateur sportif n° 07725ED0357, délivrée par la préfecture de Seine-et-Marne, valable jusqu'au 4 août 2030.",
       ],
     },
     {

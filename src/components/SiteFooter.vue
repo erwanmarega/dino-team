@@ -16,15 +16,14 @@ const icons = {
     'M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8C22 15.2 22 12 22 12s0-3.2-.4-4.8ZM10 15V9l5.2 3-5.2 3Z',
 }
 
-// Only networks with a real link are shown
-const socials = computed(() =>
-  [
-    { key: 'instagram', label: 'Instagram', href: site.socials.instagram },
-    { key: 'facebook', label: 'Facebook', href: site.socials.facebook },
-    { key: 'tiktok', label: 'TikTok', href: site.socials.tiktok },
-    { key: 'youtube', label: 'YouTube', href: site.socials.youtube },
-  ].filter((s) => s.href),
-)
+// Every network is listed; one without a link yet is shown dimmed ("bientôt")
+const socials = computed(() => [
+  { key: 'insta-enzo', icon: 'instagram', label: 'Enzo', name: 'Instagram d’Enzo', href: site.socials.instagram },
+  { key: 'insta-dt', icon: 'instagram', label: 'DinoTeam', name: 'Instagram DinoTeam', href: site.socials.instagramDinoteam },
+  { key: 'facebook', icon: 'facebook', label: 'Facebook', name: 'Facebook', href: site.socials.facebook },
+  { key: 'youtube', icon: 'youtube', label: 'YouTube', name: 'YouTube', href: site.socials.youtube },
+  { key: 'tiktok', icon: 'tiktok', label: 'TikTok', name: 'TikTok', href: site.socials.tiktok },
+])
 
 const legal = [
   { label: 'Mentions légales', to: '/mentions-legales' },
@@ -67,21 +66,31 @@ const legal = [
             </a>
           </li>
         </ul>
-        <div v-if="socials.length" class="footer__socials">
-          <a
-            v-for="s in socials"
-            :key="s.key"
-            :href="s.href"
-            target="_blank"
-            rel="noopener"
-            class="footer__social"
-            :aria-label="s.label"
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-              <path :d="icons[s.key]" />
-            </svg>
-          </a>
-        </div>
+        <h2 class="footer__title footer__title--socials label-mono text-primary">
+          Retrouve-nous sur les réseaux
+        </h2>
+        <ul class="footer__socials">
+          <li v-for="s in socials" :key="s.key">
+            <component
+              :is="s.href ? 'a' : 'span'"
+              :href="s.href || undefined"
+              :target="s.href ? '_blank' : undefined"
+              :rel="s.href ? 'noopener' : undefined"
+              class="footer__social"
+              :class="{ 'footer__social--off': !s.href }"
+              :aria-label="s.href ? s.name : undefined"
+              :title="s.href ? undefined : 'Bientôt'"
+            >
+              <span class="footer__social-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path :d="icons[s.icon]" />
+                </svg>
+              </span>
+              <span class="footer__social-label">{{ s.label }}</span>
+              <span v-if="!s.href" class="footer__sr">(bientôt)</span>
+            </component>
+          </li>
+        </ul>
       </div>
 
       <nav aria-label="Informations légales">
@@ -97,7 +106,7 @@ const legal = [
     <div class="footer__bottom">
       <div class="footer__bottom-inner">
         <span>© {{ year }} DinoTeam — Tous droits réservés</span>
-        <span class="label-mono">Évolue à ton rythme</span>
+        <span class="label-mono">Évoluer fait partie de notre ADN — Roarrrr</span>
       </div>
     </div>
   </footer>
@@ -179,27 +188,55 @@ const legal = [
   gap: 0.5rem;
   overflow-wrap: anywhere;
 }
+.footer__title--socials {
+  margin-top: 1.75rem;
+}
 .footer__socials {
   display: flex;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
 }
+/* Round icon with its label underneath */
 .footer__social {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 3.5rem;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  transition: color 0.2s;
+}
+.footer__social-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 1px solid var(--border);
   border-radius: 50%;
-  color: var(--muted-foreground);
-  transition:
-    border-color 0.2s,
-    color 0.2s;
+  transition: border-color 0.2s;
 }
-.footer__social:hover {
-  border-color: var(--primary);
+a.footer__social:hover {
   color: var(--primary);
+}
+a.footer__social:hover .footer__social-icon {
+  border-color: var(--primary);
+}
+.footer__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.footer__social--off {
+  opacity: 0.45;
+  cursor: default;
 }
 .footer__bottom {
   border-top: 1px solid var(--border);

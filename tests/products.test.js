@@ -58,3 +58,16 @@ describe('products', () => {
     ])
   })
 })
+
+describe('previewItems', () => {
+  it('only references existing products and has unique nums', async () => {
+    const { previewItems } = await import('../src/data/products.js')
+    expect(previewItems.length).toBeGreaterThanOrEqual(3)
+    expect(previewItems.length).toBeLessThanOrEqual(4)
+    for (const item of previewItems) {
+      expect(item).toBeTruthy()
+      expect(item.category).toBeTruthy()
+    }
+    expect(new Set(previewItems.map((p) => p.num)).size).toBe(previewItems.length)
+  })
+})

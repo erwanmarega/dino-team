@@ -1,5 +1,5 @@
 <script setup>
-import logo from '../assets/brand/dinoteam-logo-dark.jpg'
+import logo from '../assets/brand/dinoteam-logo-light.jpg'
 
 defineProps({
   size: { type: Number, default: 40 },
