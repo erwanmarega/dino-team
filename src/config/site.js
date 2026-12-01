@@ -3,7 +3,7 @@ export const site = {
   coachFirstName: 'Enzo',
   coachLastName: 'Nuovo', // shown on the specimen card when set
   city: 'Seine-et-Marne (77)', // main service area
-  bookingUrl: 'https://calendly.com/enzoloup1/30min', // Calendly link: assessment call ("bilan")
+  bookingUrl: 'https://calendly.com/enzoloup1/dinoteam', // Calendly link: assessment call ("bilan")
   discoveryUrl: '', // Calendly link: discovery session ("séance découverte")
   shopUrl: '', // external shop
   // Google Business profile "Enzo Nuovo - Coach Sportif" (place ID ChIJb21GNLx4WAMRKEoskZUjkqk)

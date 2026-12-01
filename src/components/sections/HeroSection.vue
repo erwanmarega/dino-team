@@ -1,47 +1,62 @@
 <script setup>
-import SceneSection from '../SceneSection.vue'
-import BookingLink from '../BookingLink.vue'
+import SceneSection from "../SceneSection.vue";
+import BookingLink from "../BookingLink.vue";
 
-import { site } from '../../config/site'
-import coachPhoto from '../../assets/coach/enzo-hero.webp'
-import { forestRails } from '../../assets/scenes'
+import { site } from "../../config/site";
+import coachPhoto from "../../assets/coach/enzo-hero.webp";
+import { forestRails } from "../../assets/scenes";
 
-const firstName = site.coachFirstName
-const fullName = [site.coachFirstName, site.coachLastName].filter(Boolean).join(' ')
+const firstName = site.coachFirstName;
+const fullName = [site.coachFirstName, site.coachLastName]
+  .filter(Boolean)
+  .join(" ");
 
 const creds = [
-  { term: 'Diplôme', value: 'Licence STAPS' },
-  { term: 'Carte pro', value: '[N° CARTE PRO]' },
-  { term: 'Secteur', value: 'Seine-et-Marne (77)' },
-]
+  { term: "Diplôme", value: "Licence STAPS" },
+  { term: "Carte pro", value: "[N° CARTE PRO]" },
+  { term: "Secteur", value: "Seine-et-Marne (77)" },
+];
 const subnav = [
-  { href: '#top', n: 'I', label: 'Présentation' },
-  { href: '#fiches', n: 'II', label: 'Formules & tarifs' },
-  { href: '#temoignages', n: 'III', label: 'Évolutions' },
-]
+  { href: "#top", n: "I", label: "Présentation" },
+  { href: "#fiches", n: "II", label: "Formules & tarifs" },
+  { href: "#temoignages", n: "III", label: "Évolutions" },
+];
 // Goal badges; `icon` selects the inline SVG (dumbbell | flame | jaw)
 const goals = [
-  { key: 'muscu', label: 'Musculation', icon: 'dumbbell' },
-  { key: 'masse', label: 'Prise de masse', icon: 'dumbbell' },
-  { key: 'poids', label: 'Perte de poids', icon: 'flame' },
-  { key: 'autres', label: "Et bien d'autres", icon: 'jaw' },
-]
+  { key: "muscu", label: "Musculation", icon: "dumbbell" },
+  { key: "masse", label: "Prise de masse", icon: "dumbbell" },
+  { key: "poids", label: "Perte de poids", icon: "flame" },
+  { key: "autres", label: "Et bien d'autres", icon: "jaw" },
+];
 </script>
 
 <template>
-  <SceneSection id="top" :image="forestRails" alt="Rails envahis par la jungle" class="hero">
+  <SceneSection
+    id="top"
+    :image="forestRails"
+    alt="Rails envahis par la jungle"
+    class="hero"
+  >
     <div class="container hero__grid">
       <div class="hero__copy animate-rise">
-        <p class="label-mono text-primary">00 — Coaching sportif · Entrée dans l'univers DinoTeam</p>
+        <p class="label-mono text-primary">
+          00 — Coaching sportif · Entrée dans l'univers DinoTeam
+        </p>
         <h1 class="hero__title">
-          Évolue<br /><span class="text-primary">à ton</span> rythme.
+          Chaque évolution<br /><span class="text-primary">est</span> unique.
         </h1>
         <p class="hero__text">
-          Fondateur de DinoTeam, coach diplômé en Seine-et-Marne. Perte de poids, prise de masse ou
-          remise en forme : on fait évoluer ton entraînement étape par étape, à domicile ou en
-          salle.
+          Fondateur de DinoTeam, coach diplômé en Seine-et-Marne. Perte de
+          poids, prise de masse ou remise en forme : on fait évoluer ton
+          entraînement étape par étape, à domicile ou en salle.
         </p>
-        <svg class="lifeline" viewBox="0 0 320 40" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <svg
+          class="lifeline"
+          viewBox="0 0 320 40"
+          preserveAspectRatio="none"
+          fill="none"
+          aria-hidden="true"
+        >
           <!-- Dim base trace that "breathes", plus a bright pulse sweeping along it
                like a heart-rate monitor. -->
           <path
@@ -71,12 +86,16 @@ const goals = [
                 <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
               </template>
               <template v-else-if="g.icon === 'flame'">
-                <path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3-1-5 1-8z" />
+                <path
+                  d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3-1-5 1-8z"
+                />
               </template>
               <template v-else>
                 <!-- Open jaw: upper and lower arches with interleaved fangs -->
                 <path d="M3 9.5C3 5.5 7 3 12 3s9 2.5 9 6.5H3z" />
-                <path d="M5.5 9.5 7 13l1.5-3.5M11 9.5l1 3 1-3M15.5 9.5 17 13l1.5-3.5" />
+                <path
+                  d="M5.5 9.5 7 13l1.5-3.5M11 9.5l1 3 1-3M15.5 9.5 17 13l1.5-3.5"
+                />
                 <path d="M3 14.5C3 18.5 7 21 12 21s9-2.5 9-6.5H3z" />
                 <path d="M8.5 14.5 10 11.5l1.5 3M12.5 14.5l1.5-3 1.5 3" />
               </template>
@@ -86,7 +105,9 @@ const goals = [
         </ul>
         <div class="hero__cta">
           <div class="hero__actions">
-            <BookingLink class="btn btn--leaf btn--xl">Réserver mon bilan gratuit</BookingLink>
+            <BookingLink class="btn btn--leaf btn--xl"
+              >Réserver mon bilan gratuit</BookingLink
+            >
           </div>
           <p class="label-mono text-muted">Sans engagement · 30 min</p>
         </div>
@@ -111,12 +132,15 @@ const goals = [
         </div>
         <figcaption class="specimen glass shadow-card">
           <div class="specimen__head label-mono">
-            <span class="text-primary">Spécimen 001</span><span class="text-muted">DT-0001</span>
+            <span class="text-primary">Spécimen 001</span
+            ><span class="text-muted">DT-0001</span>
           </div>
           <div>Nom : {{ fullName }}</div>
           <div>Espèce : coach sportif</div>
           <div>Habitat : Seine-et-Marne (77)</div>
-          <div>Statut : <span class="text-primary">● en pleine évolution</span></div>
+          <div>
+            Statut : <span class="text-primary">● en pleine évolution</span>
+          </div>
         </figcaption>
       </figure>
     </div>
@@ -173,17 +197,19 @@ const goals = [
 }
 /* Base trace: draws in once, then slowly breathes (dim <-> bright). */
 .lifeline__path {
-  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--primary) 70%, transparent));
+  filter: drop-shadow(
+    0 0 4px color-mix(in oklab, var(--primary) 70%, transparent)
+  );
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation:
-    lifeline-draw 1.6s 0.5s ease-out forwards,
+  animation: lifeline-draw 1.6s 0.5s ease-out forwards,
     lifeline-breathe 2.6s 2.1s ease-in-out infinite;
 }
 /* Pulse: a short bright segment sweeping left to right, one beat per breath. */
 .lifeline__pulse {
   stroke-width: 3;
-  filter: drop-shadow(0 0 6px var(--primary)) drop-shadow(0 0 2px var(--primary));
+  filter: drop-shadow(0 0 6px var(--primary))
+    drop-shadow(0 0 2px var(--primary));
   stroke-dasharray: 0.18 1.2;
   stroke-dashoffset: 0.18;
   opacity: 0;
@@ -290,7 +316,7 @@ const goals = [
 }
 .hero__frame::before,
 .hero__frame::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -303,8 +329,11 @@ const goals = [
 }
 /* Vignette + bottom fade into the background */
 .hero__frame::after {
-  background:
-    radial-gradient(120% 90% at 50% 35%, transparent 45%, oklch(0.13 0.008 155 / 0.7) 100%),
+  background: radial-gradient(
+      120% 90% at 50% 35%,
+      transparent 45%,
+      oklch(0.13 0.008 155 / 0.7) 100%
+    ),
     linear-gradient(180deg, transparent 50%, oklch(0.13 0.008 155 / 0.9) 100%);
 }
 .hero__img {
@@ -355,9 +384,7 @@ const goals = [
   padding: 0.375rem 1rem;
   border-radius: 999px;
   color: var(--muted-foreground);
-  transition:
-    background-color 0.2s,
-    color 0.2s;
+  transition: background-color 0.2s, color 0.2s;
 }
 .subnav a:hover {
   background: var(--color-accent);
