@@ -71,14 +71,7 @@ const shopLink = computed(() => props.product.url || site.shopUrl)
         rel="noopener"
         class="btn btn--leaf btn--xl panel__cta"
       >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 7h12l-1 13H7L6 7Z" />
-          <path d="M9 7a3 3 0 0 1 6 0" />
-        </svg>
         Voir dans la boutique
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M7 17 17 7M8 7h9v9" />
-        </svg>
         <span class="sr-only">(nouvel onglet)</span>
       </a>
       <span v-else class="btn btn--trail btn--xl panel__cta is-off" aria-disabled="true"
