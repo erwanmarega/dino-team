@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import SceneSection from "../components/SceneSection.vue";
 import SectionHeading from "../components/SectionHeading.vue";
 import SpecimenCard from "../components/SpecimenCard.vue";
@@ -24,6 +24,14 @@ const criteria = [
 
 const selected = ref("all");
 const query = ref("");
+const location = ref("");
+
+// Filters panel: edits are drafted, then committed by "Appliquer les filtres"
+const panelOpen = ref(false);
+const draftCategory = ref("all");
+const draftLocation = ref("");
+const filtersRoot = ref(null);
+const toggleButton = ref(null);
 
 // Lowercase and strip accents so "kine" matches "Kinésithérapeute".
 const normalize = (value) =>
@@ -62,22 +70,62 @@ const matchesQuery = (p) => {
   return words.every((w) => haystackByNum[p.num].includes(w));
 };
 
-const filters = computed(() => [
-  { id: "all", label: "Tous", count: partners.length },
-  ...categories.map((c) => ({
-    id: c.id,
-    label: c.label,
-    count: partners.filter((p) => p.category === c.id).length,
-  })),
-]);
+const matchesLocation = (p) =>
+  !normalize(location.value) ||
+  normalize(p.location).includes(normalize(location.value));
 
 const visible = computed(() =>
   sorted.filter(
     (p) =>
       (selected.value === "all" || p.category === selected.value) &&
+      matchesLocation(p) &&
       matchesQuery(p)
   )
 );
+
+const activeFilterCount = computed(
+  () => (selected.value !== "all" ? 1 : 0) + (normalize(location.value) ? 1 : 0)
+);
+
+const openPanel = () => {
+  draftCategory.value = selected.value;
+  draftLocation.value = location.value;
+  panelOpen.value = true;
+};
+const closePanel = ({ restoreFocus = true } = {}) => {
+  panelOpen.value = false;
+  if (restoreFocus) toggleButton.value?.focus();
+};
+const togglePanel = () => (panelOpen.value ? closePanel() : openPanel());
+const applyFilters = () => {
+  selected.value = draftCategory.value;
+  location.value = draftLocation.value;
+  closePanel();
+};
+const resetFilters = () => {
+  draftCategory.value = "all";
+  draftLocation.value = "";
+  selected.value = "all";
+  location.value = "";
+};
+
+const onPointerDown = (e) => {
+  if (filtersRoot.value && !filtersRoot.value.contains(e.target)) {
+    closePanel({ restoreFocus: false });
+  }
+};
+const onKeydown = (e) => {
+  if (e.key === "Escape") closePanel();
+};
+watch(panelOpen, (open) => {
+  const method = open ? "addEventListener" : "removeEventListener";
+  document[method]("pointerdown", onPointerDown);
+  document[method]("keydown", onKeydown);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener("pointerdown", onPointerDown);
+  document.removeEventListener("keydown", onKeydown);
+});
 
 const searching = computed(() => normalize(query.value) !== "");
 
@@ -129,46 +177,140 @@ const currentCategory = computed(
             kicker="Les partenaires"
             title="Explorer par métier"
           />
-          <div class="search" role="search">
-            <label for="partner-search" class="sr-only"
-              >Rechercher un métier ou un partenaire</label
+          <div ref="filtersRoot" class="toolbar">
+            <div class="search" role="search">
+              <label for="partner-search" class="sr-only"
+                >Rechercher un métier ou un partenaire</label
+              >
+              <svg
+                class="search__icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                id="partner-search"
+                v-model="query"
+                type="search"
+                class="search__input"
+                placeholder="Rechercher un métier…"
+                autocomplete="off"
+                enterkeyhint="search"
+              />
+            </div>
+            <button
+              ref="toggleButton"
+              type="button"
+              class="filters-btn"
+              :class="{ 'filters-btn--active': activeFilterCount > 0 }"
+              aria-haspopup="dialog"
+              aria-controls="filters-panel"
+              :aria-expanded="panelOpen"
+              @click="togglePanel"
             >
-            <svg
-              class="search__icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              id="partner-search"
-              v-model="query"
-              type="search"
-              class="search__input"
-              placeholder="Rechercher un métier…"
-              autocomplete="off"
-              enterkeyhint="search"
-            />
-          </div>
-        </div>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+                <circle cx="16" cy="7" r="2" />
+                <circle cx="8" cy="17" r="2" />
+              </svg>
+              Filtres
+              <span v-if="activeFilterCount" class="filters-btn__badge">{{
+                activeFilterCount
+              }}</span>
+            </button>
 
-        <div class="filters" role="group" aria-label="Filtrer par catégorie">
-          <button
-            v-for="f in filters"
-            :key="f.id"
-            type="button"
-            class="filter label-mono"
-            :class="{ 'filter--active': selected === f.id }"
-            :aria-pressed="selected === f.id"
-            @click="selected = f.id"
-          >
-            {{ f.label }} <span class="filter__count">{{ f.count }}</span>
-          </button>
+            <div
+              v-if="panelOpen"
+              id="filters-panel"
+              class="panel glass shadow-card"
+              role="dialog"
+              aria-label="Filtres"
+            >
+              <div class="panel__head">
+                <h3 class="panel__title">Filtres</h3>
+                <button
+                  type="button"
+                  class="panel__close"
+                  aria-label="Fermer les filtres"
+                  @click="closePanel()"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
+
+              <fieldset class="panel__group">
+                <legend class="panel__legend">Catégories professionnelles</legend>
+                <div class="panel__list">
+                  <label class="radio">
+                    <input
+                      v-model="draftCategory"
+                      type="radio"
+                      name="partner-category"
+                      value="all"
+                    />
+                    <span class="radio__dot" aria-hidden="true"></span>
+                    <span>Toutes les catégories</span>
+                  </label>
+                  <label v-for="c in categories" :key="c.id" class="radio">
+                    <input
+                      v-model="draftCategory"
+                      type="radio"
+                      name="partner-category"
+                      :value="c.id"
+                    />
+                    <span class="radio__dot" aria-hidden="true"></span>
+                    <span>{{ c.label }}</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="panel__group panel__group--loc">
+                <label for="partner-location" class="panel__legend"
+                  >Localisation</label
+                >
+                <input
+                  id="partner-location"
+                  v-model="draftLocation"
+                  type="text"
+                  class="panel__input"
+                  placeholder="Ville ou département"
+                  autocomplete="off"
+                  @keydown.enter.prevent="applyFilters"
+                />
+              </div>
+
+              <div class="panel__actions">
+                <button type="button" class="panel__apply" @click="applyFilters">
+                  Appliquer les filtres
+                </button>
+                <button type="button" class="panel__reset" @click="resetFilters">
+                  Réinitialiser
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <p v-if="currentCategory" class="examples text-muted">
@@ -321,60 +463,209 @@ const currentCategory = computed(
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-.filters {
+.toolbar {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 2rem;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
 }
-/* Phones: one swipeable row of filters instead of three wrapped rows */
-@media (max-width: 639px) {
-  .filters {
-    flex-wrap: nowrap;
-    margin-inline: -1.5rem;
-    /* Extra end padding so the last pill clears the fade once scrolled */
-    padding: 0 4rem 0 1.5rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    /* Fade the right edge to hint that the row scrolls */
-    mask-image: linear-gradient(90deg, #000 85%, transparent);
-  }
-  .filters::-webkit-scrollbar {
-    display: none;
-  }
-  .filter {
-    flex: none;
-  }
-  /* Raised specificity: .join is declared further down */
-  .grid .join {
-    min-height: 10rem;
+.toolbar .search {
+  flex: 1;
+  max-width: 22rem;
+}
+@media (min-width: 1024px) {
+  .toolbar {
+    width: auto;
   }
 }
-.filter {
+.filters-btn {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0.5rem 1rem;
-  background: transparent;
+  padding: 0.5rem 1.125rem;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 999px;
-  color: var(--muted-foreground);
-  cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
-}
-.filter:hover {
-  border-color: color-mix(in oklab, var(--primary) 60%, transparent);
   color: var(--foreground);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
 }
-.filter--active,
-.filter--active:hover {
-  background: var(--primary);
+.filters-btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.filters-btn:hover,
+.filters-btn[aria-expanded="true"],
+.filters-btn--active {
   border-color: var(--primary);
-  color: var(--primary-foreground);
 }
-.filter__count {
-  opacity: 0.75;
+.filters-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.filters-btn__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.75rem;
+}
+.panel {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(100%, 22rem);
+  max-height: calc(100svh - 8rem);
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+  border: 1px solid color-mix(in oklab, var(--primary) 40%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+}
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.panel__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.panel__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -0.5rem -0.75rem -0.5rem 0;
+  background: none;
+  border: 0;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.panel__close svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.panel__group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.panel__legend {
+  display: block;
+  margin-bottom: 0.25rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+.panel__list {
+  display: flex;
+  flex-direction: column;
+}
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 40px;
+  cursor: pointer;
+  font-size: 0.9375rem;
+}
+.radio input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.radio__dot {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: 50%;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.radio input:checked + .radio__dot {
+  background: var(--primary);
+  box-shadow: inset 0 0 0 4px var(--background);
+  border-color: var(--primary);
+}
+.radio input:focus-visible + .radio__dot {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.panel__group--loc {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.panel__input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1rem;
+}
+.panel__input::placeholder {
+  color: var(--muted-foreground);
+}
+.panel__input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-color: var(--primary);
+}
+.panel__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.panel__apply {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel__reset {
+  min-height: 40px;
+  padding: 0 1rem;
+  background: none;
+  border: 0;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* Phones: shorter "join" card (declared after .join below, so raised specificity) */
+@media (max-width: 639px) {
+  .grid .join {
+    min-height: 10rem;
+  }
 }
 .examples {
   margin-top: 1rem;
