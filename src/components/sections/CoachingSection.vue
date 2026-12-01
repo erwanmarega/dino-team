@@ -10,15 +10,15 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
 <template>
   <section id="fiches" class="coaching" aria-labelledby="coaching-title">
     <div class="container">
-      <div v-reveal class="coaching__head">
+      <div class="coaching__head">
         <div class="coaching__headline">
-          <p class="label-mono text-primary">II · Accompagnement</p>
-          <h2 id="coaching-title" class="coaching__title">
+          <p v-reveal class="label-mono text-primary">II · Accompagnement</p>
+          <h2 id="coaching-title" v-lines class="coaching__title">
             <span class="coaching__title-lead">À chacun</span>
             <span class="coaching__title-main">sa façon d'évoluer</span>
           </h2>
         </div>
-        <p class="coaching__lead">
+        <p v-reveal="{ variant: 'up', delay: 300 }" class="coaching__lead">
           Chaque accompagnement est unique, car il est avant tout adapté à TOI !
           Tes objectifs, tes besoins, tes préférences et ton quotidien sont au
           cœur de notre démarche. Tout commence par une rencontre, un premier
@@ -39,7 +39,7 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
           v-for="(fiche, i) in fiches"
           :id="`fiche-${fiche.num}`"
           :key="fiche.num"
-          v-reveal="i * 140"
+          v-reveal="i * 80"
           class="formula"
           :class="{ 'formula--upcoming': fiche.upcoming }"
           role="row"
@@ -85,10 +85,15 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
         </div>
       </div>
 
-      <div v-reveal class="more">
-        <h2 class="more__title">Au-delà de <em>l'entraînement</em></h2>
+      <div class="more">
+        <h2 v-reveal class="more__title">
+          Au-delà de <em>l'entraînement</em>
+        </h2>
         <div>
-          <dl class="more__list">
+          <dl
+            v-reveal-stagger="{ step: 110, start: 150 }"
+            class="more__list"
+          >
             <div v-for="o in options" :key="o.title" class="more__item">
               <dt class="more__term">
                 <span class="more__name"
@@ -125,6 +130,7 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
 <style scoped>
 .coaching {
   position: relative;
+  overflow-x: clip;
   padding: 6rem 0;
   background: var(--background);
   scroll-margin-top: 4rem;
@@ -200,6 +206,16 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
   padding: 2.5rem 0;
   border-top: 1px solid var(--border);
   scroll-margin-top: 100px;
+}
+/* Hover feedback on the number, an inner element so it never fights the
+   row's own reveal transition */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .formula__num {
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .formula:not(.formulas__head):hover .formula__num {
+    transform: translateX(6px);
+  }
 }
 .formula:last-child {
   border-bottom: 1px solid var(--border);

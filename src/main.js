@@ -14,6 +14,15 @@ import '@fontsource/newsreader/latin-300-italic.css'
 import './style.css'
 import App from './App.vue'
 import router from './router'
-import { reveal } from './directives/reveal'
+import { reveal, revealStagger, lines } from './directives/reveal'
+import { parallax } from './directives/parallax'
+import { countUp } from './directives/countUp'
 
-createApp(App).use(router).directive('reveal', reveal).mount('#app')
+createApp(App)
+  .use(router)
+  .directive('reveal', reveal)
+  .directive('reveal-stagger', revealStagger)
+  .directive('lines', lines)
+  .directive('parallax', parallax)
+  .directive('count-up', countUp)
+  .mount('#app')

@@ -1,210 +1,200 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import SectionHeading from '../SectionHeading.vue'
-import { site } from '../../config/site'
-import { testimonials } from '../../data/testimonials'
-import { useSwipeTrack } from '../../composables/useSwipeTrack'
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { site } from "../../config/site";
+import { testimonials } from "../../data/testimonials";
 
-// Keep the section short: only the most recent reviews, the full list lives on
-// Google (buttons below). Entries without `published` go last; the sort is stable.
-const MAX_TESTIMONIALS = 3
-const visible = testimonials
+// Layout: one featured quote (large serif) + two reviews in columns. The full
+// list lives on Google (links in the header). Entries without `published` go
+// last; the sort is stable.
+const FEATURED_MAX_CHARS = 280;
+const SECONDARY_COUNT = 2;
+
+const sorted = testimonials
   .filter((t) => !t.draft)
-  .sort((a, b) => (b.published || '').localeCompare(a.published || ''))
-  .slice(0, MAX_TESTIMONIALS)
+  .sort((a, b) => (b.published || "").localeCompare(a.published || ""));
 
-// Every review is clamped in the card (fewer lines on mobile, see CSS); the
-// "Lire la suite" button shows only when the clamp actually hides text, which
-// depends on the card width, so it is measured rather than guessed from length.
-const quoteEls = ref([])
-const clamped = ref([])
+// Featured = the most recent review short enough to be read in full as a pull quote
+const featured =
+  sorted.find((t) => t.citation.length <= FEATURED_MAX_CHARS) || sorted[0];
+const secondary = sorted
+  .filter((t) => t !== featured)
+  .slice(0, SECONDARY_COUNT);
+
+// Secondary reviews are clamped; the "Lire la suite" button shows only when the
+// clamp actually hides text, which depends on the column width, so it is measured.
+const quoteEls = ref([]);
+const clamped = ref([]);
 function measureQuotes() {
-  clamped.value = quoteEls.value.map((el) => !!el && el.scrollHeight > el.clientHeight + 1)
+  clamped.value = quoteEls.value.map(
+    (el) => !!el && el.scrollHeight > el.clientHeight + 1
+  );
 }
 
-// Below 1024px the cards form a horizontal swipe strip; the dots track and
-// drive the card in view.
-const { track, active, onScroll: onTrackScroll, goTo } = useSwipeTrack(() => visible.length)
-
-let resizeObserver
+let resizeObserver;
 onMounted(() => {
-  measureQuotes()
-  if (typeof ResizeObserver !== 'undefined') {
-    resizeObserver = new ResizeObserver(measureQuotes)
-    quoteEls.value.forEach((el) => el && resizeObserver.observe(el))
+  measureQuotes();
+  if (typeof ResizeObserver !== "undefined") {
+    resizeObserver = new ResizeObserver(measureQuotes);
+    quoteEls.value.forEach((el) => el && resizeObserver.observe(el));
   }
   // Web fonts change line breaks once loaded
-  document.fonts?.ready.then(measureQuotes)
-})
-onBeforeUnmount(() => resizeObserver?.disconnect())
+  document.fonts?.ready.then(measureQuotes);
+});
+onBeforeUnmount(() => resizeObserver?.disconnect());
 
-// Display label derived from the card position: Avis 01, Avis 02...
-const reviewLabel = (i) => `Avis ${String(i + 1).padStart(2, '0')}`
-// Second footer chip: follow-up duration, else offer, else review date
-const detail = (t) => t.duree || t.offre || t.date
+// Footer line under a review: author, then "date · Avis Google" (or the offer)
+const meta = (t) => {
+  const parts = [t.duree || t.offre || t.date];
+  if (t.source === "google") parts.push("Avis Google");
+  return parts.filter(Boolean).join(" · ");
+};
 
-const dialog = ref(null)
-const opened = ref(null)
-const openedLabel = ref('')
-let opener = null
-function openReview(t, i, event) {
-  opener = event.currentTarget
-  opened.value = t
-  openedLabel.value = reviewLabel(i)
-  dialog.value?.showModal()
+const rating = Number(site.googleRating) || 0;
+// Count-up only when the configured rating is a real number (else static text)
+const ratingText = String(site.googleRating ?? "").trim().replace(",", ".");
+const countOpts =
+  ratingText !== "" && Number.isFinite(Number(ratingText))
+    ? {
+        to: Number(ratingText),
+        decimals: (ratingText.split(".")[1] || "").length,
+        suffix: "/5",
+      }
+    : {};
+
+const dialog = ref(null);
+const opened = ref(null);
+let opener = null;
+function openReview(t, event) {
+  opener = event.currentTarget;
+  opened.value = t;
+  dialog.value?.showModal();
 }
 function closeReview() {
-  dialog.value?.close()
+  dialog.value?.close();
 }
 function onDialogClose() {
-  opened.value = null
-  opener?.focus()
+  opened.value = null;
+  opener?.focus();
 }
 // A click on the backdrop targets the dialog element itself
 function onDialogClick(event) {
-  if (event.target === dialog.value) closeReview()
+  if (event.target === dialog.value) closeReview();
 }
 </script>
 
 <template>
-  <section id="temoignages" class="fouilles bg-forest-gradient">
+  <section id="temoignages" class="fouilles bg-forest-gradient" aria-labelledby="temoignages-title">
     <div class="container fouilles__inner">
-      <SectionHeading v-reveal kicker="III · Témoignages">
-        <template #title>Leur aventure. <span class="text-primary">Leurs mots.</span></template>
-        Parce que leur ressenti compte autant que leur progression, découvre les expériences de
-        celles et ceux qui ont rejoint l'aventure DinoTeam.
-      </SectionHeading>
-
-      <div
-        ref="track"
-        class="cards"
-        role="region"
-        aria-label="Avis clients, faire défiler horizontalement"
-        tabindex="0"
-        @scroll.passive="onTrackScroll"
-      >
-        <figure v-for="(t, i) in visible" :key="t.num" v-reveal="i * 140" class="tcard">
-          <!-- Before / after pair, only when both photos are provided -->
-          <div v-if="t.photoBefore && t.photoAfter" class="tcard__photos">
-            <img :src="t.photoBefore" alt="Avant le coaching" loading="lazy" />
-            <img :src="t.photoAfter" alt="Après le coaching" loading="lazy" />
-          </div>
-
-          <div class="tcard__body">
-            <div class="tcard__meta">
-              <span class="label-mono tcard__num">{{ reviewLabel(i) }}</span>
-              <span
-                v-if="t.rating"
-                class="stars"
-                role="img"
-                :aria-label="`Note : ${t.rating} sur 5`"
-              >
-                <svg
-              v-for="n in 5"
-              :key="n"
-              class="stars__icon"
-              :class="{ 'stars__icon--on': n <= t.rating }"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" />
-            </svg>
-              </span>
-            </div>
-
-            <svg class="tcard__glyph" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z" />
-            </svg>
-
-            <blockquote class="tcard__quote">
-              <p :ref="(el) => (quoteEls[i] = el)">{{ t.citation }}</p>
-            </blockquote>
-            <button
-              v-if="clamped[i]"
-              type="button"
-              class="tcard__more"
-              aria-haspopup="dialog"
-              @click="openReview(t, i, $event)"
-            >
-              Lire la suite
-            </button>
-
-            <div
-              v-if="t.avant && t.apres"
-              class="tcard__strates"
-              :aria-label="`Passé de ${t.avant} à ${t.apres}`"
-            >
-              <span class="strate strate--avant">{{ t.avant }}</span>
-              <span class="tcard__arrow" aria-hidden="true">→</span>
-              <span class="strate strate--apres">{{ t.apres }}</span>
-            </div>
-
-            <figcaption class="tcard__foot">
-              <span class="chip label-mono">{{ t.nom }}</span>
-              <template v-if="detail(t)">
-                <span class="tcard__dot" aria-hidden="true">·</span>
-                <span class="chip label-mono">{{ detail(t) }}</span>
-              </template>
-              <span v-if="t.source === 'google'" class="tcard__source label-mono">Avis Google</span>
-            </figcaption>
-          </div>
-        </figure>
-      </div>
-
-      <div v-if="visible.length > 1" class="swipe-dots">
-        <button
-          v-for="(t, i) in visible"
-          :key="t.num"
-          type="button"
-          class="swipe-dots__dot"
-          :class="{ 'swipe-dots__dot--on': active === i }"
-          :aria-label="`Afficher ${reviewLabel(i)}`"
-          :aria-current="active === i ? 'true' : undefined"
-          @click="goTo(i)"
-        ></button>
-      </div>
-
-      <div
-        v-if="site.googleRating || site.googleReviewsUrl || site.googleWriteReviewUrl"
-        class="google"
-      >
-        <p v-if="site.googleRating" class="google__score">
-          <span class="google__note">{{ site.googleRating }}/5</span>
-          <span class="stars" aria-hidden="true">
-            <svg
-              v-for="n in 5"
-              :key="n"
-              class="stars__icon"
-              :class="{ 'stars__icon--on': n <= Math.round(Number(site.googleRating)) }"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" />
-            </svg>
-          </span>
-          <span class="label-mono google__count">
-            <template v-if="site.googleReviewCount">{{ site.googleReviewCount }} avis </template
-            >sur Google
-          </span>
-        </p>
-        <div class="google__actions">
-          <a
-            v-if="site.googleReviewsUrl"
-            :href="site.googleReviewsUrl"
-            target="_blank"
-            rel="noopener"
-            class="btn btn--trail"
-            >Voir tous les avis Google</a
-          >
-          <a
-            v-if="site.googleWriteReviewUrl"
-            :href="site.googleWriteReviewUrl"
-            target="_blank"
-            rel="noopener"
-            class="btn btn--trail"
-            >Laisser un avis</a
-          >
+      <div class="head">
+        <div class="headline">
+          <p v-reveal class="label-mono text-primary">III · Témoignages</p>
+          <h2 id="temoignages-title" v-lines class="title">
+            <span class="title__lead">Leur aventure.</span>
+            <span class="title__main">Leurs mots.</span>
+          </h2>
+          <p v-reveal="{ variant: 'up', delay: 300 }" class="headline__text">
+            Parce que leur ressenti compte autant que leur progression, découvre
+            les expériences de celles et ceux qui ont rejoint l'aventure
+            DinoTeam.
+          </p>
         </div>
+
+        <div
+          v-if="
+            site.googleRating ||
+            site.googleReviewsUrl ||
+            site.googleWriteReviewUrl
+          "
+          v-reveal="400"
+          class="google"
+        >
+          <p v-if="site.googleRating" class="google__score">
+            <span v-count-up="countOpts" class="google__note">{{ site.googleRating }}/5</span>
+            <span
+              class="stars"
+              role="img"
+              :aria-label="`${rating} étoiles sur 5`"
+            >
+              <svg
+                v-for="n in 5"
+                :key="n"
+                class="stars__icon"
+                :class="{ 'stars__icon--on': n <= Math.round(rating) }"
+                :style="{ '--i': n - 1 }"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"
+                />
+              </svg>
+            </span>
+          </p>
+          <p v-if="site.googleReviewCount" class="label-mono google__count">
+            {{ site.googleReviewCount }} avis sur Google
+          </p>
+          <div class="google__links">
+            <a
+              v-if="site.googleReviewsUrl"
+              :href="site.googleReviewsUrl"
+              target="_blank"
+              rel="noopener"
+              >Voir tous les avis Google</a
+            >
+            <a
+              v-if="site.googleWriteReviewUrl"
+              :href="site.googleWriteReviewUrl"
+              target="_blank"
+              rel="noopener"
+              >Laisser un avis</a
+            >
+          </div>
+        </div>
+      </div>
+
+      <figure
+        v-if="featured"
+        v-reveal="{ variant: 'blur' }"
+        class="featured"
+      >
+        <blockquote class="featured__quote">
+          <span class="text-primary" aria-hidden="true">«</span>
+          {{ featured.citation }}
+          <span class="text-primary" aria-hidden="true">»</span>
+        </blockquote>
+        <figcaption class="who">
+          <span class="who__name">{{ featured.nom }}</span>
+          <span class="label-mono who__meta">{{ meta(featured) }}</span>
+        </figcaption>
+      </figure>
+
+      <div
+        v-if="secondary.length"
+        v-reveal-stagger="{ step: 160 }"
+        class="columns"
+      >
+        <figure
+          v-for="(t, i) in secondary"
+          :key="t.num"
+          class="review-col"
+        >
+          <blockquote class="review-col__quote">
+            <p :ref="(el) => (quoteEls[i] = el)">« {{ t.citation }} »</p>
+          </blockquote>
+          <button
+            v-if="clamped[i]"
+            type="button"
+            class="more"
+            aria-haspopup="dialog"
+            @click="openReview(t, $event)"
+          >
+            Lire la suite
+          </button>
+          <figcaption class="who who--rule">
+            <span class="who__name">{{ t.nom }}</span>
+            <span class="label-mono who__meta">{{ meta(t) }}</span>
+          </figcaption>
+        </figure>
       </div>
     </div>
 
@@ -217,13 +207,16 @@ function onDialogClick(event) {
     >
       <div v-if="opened" class="review__panel">
         <div class="review__head">
-          <p id="review-title" class="review__meta label-mono">
-            <span class="tcard__num">{{ openedLabel }}</span>
-            <span v-if="opened.source === 'google'" class="tcard__source">
-              Avis Google<template v-if="opened.date"> · {{ opened.date }}</template>
-            </span>
+          <p id="review-title" class="review__meta">
+            <span class="who__name">{{ opened.nom }}</span>
+            <span class="label-mono who__meta">{{ meta(opened) }}</span>
           </p>
-          <button type="button" class="review__close" aria-label="Fermer" @click="closeReview">
+          <button
+            type="button"
+            class="review__close"
+            aria-label="Fermer"
+            @click="closeReview"
+          >
             ✕
           </button>
         </div>
@@ -234,26 +227,21 @@ function onDialogClick(event) {
           :aria-label="`Note : ${opened.rating} sur 5`"
         >
           <svg
-              v-for="n in 5"
-              :key="n"
-              class="stars__icon"
-              :class="{ 'stars__icon--on': n <= opened.rating }"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" />
-            </svg>
+            v-for="n in 5"
+            :key="n"
+            class="stars__icon"
+            :class="{ 'stars__icon--on': n <= opened.rating }"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"
+            />
+          </svg>
         </span>
         <blockquote class="review__quote">
           <p>{{ opened.citation }}</p>
         </blockquote>
-        <p class="review__who">
-          <span class="chip label-mono">{{ opened.nom }}</span>
-          <template v-if="detail(opened)">
-            <span class="tcard__dot" aria-hidden="true">·</span>
-            <span class="chip label-mono">{{ detail(opened) }}</span>
-          </template>
-        </p>
       </div>
     </dialog>
   </section>
@@ -269,205 +257,242 @@ function onDialogClick(event) {
 .fouilles__inner {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
-}
-/* Mobile / tablet: horizontal swipe strip with the next card peeking in, so the
-   section stays one card tall. Bleeds to the screen edges (container padding). */
-.cards {
-  display: flex;
-  gap: 1rem;
-  margin-inline: -1.5rem;
-  padding: 0.5rem 1.5rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 1.5rem;
-  scrollbar-width: none;
-}
-.cards::-webkit-scrollbar {
-  display: none;
-}
-.cards:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
-}
-.cards > .tcard {
-  flex: 0 0 min(85%, 24rem);
-  scroll-snap-align: start;
-}
-.swipe-dots {
-  /* Pulled closer to the cards than the section's 2.5rem gap */
-  margin-top: -1.75rem;
-}
-@media (min-width: 768px) {
-  .cards {
-    margin-inline: -2rem;
-    padding-inline: 2rem;
-    scroll-padding-inline: 2rem;
-  }
-}
-@media (min-width: 1024px) {
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin-inline: 0;
-    padding: 0;
-    overflow: visible;
-  }
-  .swipe-dots {
-    display: none;
-  }
-}
-.tcard {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
-  overflow: hidden;
+  gap: 3.5rem;
 }
 
-/* Before / after photo pair */
-.tcard__photos {
+/* Header: title block + Google rating block */
+.head {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid var(--border);
+  gap: 2rem;
+  align-items: end;
 }
-.tcard__photos > :nth-child(2) {
-  border-left: 1px dashed var(--border);
-}
-.tcard__photos img {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-}
-.tcard__body {
+/* Same title treatment as "À chacun sa façon d'évoluer" (CoachingSection) */
+.headline {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.5rem;
+  gap: 1.25rem;
 }
-.tcard__meta {
+.title {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-transform: none;
+}
+.title__lead {
+  font-family: var(--font-serif);
+  font-size: 1.625rem;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--primary);
+}
+.title__main {
+  font-family: var(--font-sans);
+  font-size: 2.625rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.headline__text {
+  max-width: 36rem;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: color-mix(in oklab, var(--foreground) 85%, var(--background));
+}
+@media (min-width: 481px) {
+  .title__lead {
+    font-size: 2rem;
+  }
+  .title__main {
+    font-size: 3.75rem;
+  }
+}
+@media (min-width: 901px) {
+  .title__lead {
+    font-size: 2.75rem;
+  }
+  .title__main {
+    font-size: 6rem;
+  }
+}
+.google {
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
+  padding-bottom: 0.25rem;
 }
-.tcard__num {
+.google__score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 1rem;
+  margin: 0;
+}
+.google__note {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.google__count {
+  margin: 0;
   color: var(--muted-foreground);
 }
-.tcard__source {
-  font-size: 0.7rem;
-  color: var(--muted-foreground);
+.google__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  padding-top: 0.25rem;
+}
+.google__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.google__links a:hover {
+  color: var(--primary);
 }
 .stars {
   display: inline-flex;
   gap: 0.125rem;
 }
 .stars__icon {
-  width: 1rem;
-  height: 1rem;
+  width: 1.125rem;
+  height: 1.125rem;
   fill: color-mix(in oklab, var(--primary) 25%, transparent);
 }
 .stars__icon--on {
   fill: var(--primary);
 }
-.tcard__glyph {
-  width: 1.75rem;
-  height: 1.75rem;
-  fill: color-mix(in oklab, var(--foreground) 55%, transparent);
+/* Rating block: stars light up one after the other once the block is revealed.
+   Only hidden while the reveal is pending, so content is never stuck dim. */
+.google.reveal .stars__icon {
+  transition:
+    opacity 0.5s ease calc(0.7s + var(--i, 0) * 0.12s),
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1)
+      calc(0.7s + var(--i, 0) * 0.12s);
 }
-
-.tcard__strates {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.875rem 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+.google.reveal:not(.is-visible) .stars__icon {
+  opacity: 0;
+  transform: scale(0.5) rotate(-20deg);
 }
-.strate {
-  padding: 0.375rem 0.625rem;
-  border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-.strate--avant {
-  background: var(--color-muted);
-  color: var(--foreground);
-}
-.strate--apres {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.tcard__arrow {
-  color: var(--muted-foreground);
-}
-.tcard__quote {
-  margin: 0;
-  font-size: 0.9375rem;
-}
-.tcard__quote p {
-  white-space: pre-line;
-}
-.tcard__quote p {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-  overflow: hidden;
-}
-@media (min-width: 1024px) {
-  .tcard__quote p {
-    -webkit-line-clamp: 5;
-    line-clamp: 5;
+@media (prefers-reduced-motion: reduce) {
+  .google.reveal .stars__icon {
+    transition: none;
+  }
+  .google.reveal:not(.is-visible) .stars__icon {
+    opacity: 1;
+    transform: none;
   }
 }
-.tcard__more {
-  align-self: flex-start;
-  margin-top: -0.5rem;
-  padding: 0.25rem 0;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid currentColor;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--primary);
-  cursor: pointer;
+
+/* Featured pull quote */
+.featured {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 2.5rem 0;
+  border-block: 1px solid var(--border);
 }
-.tcard__more:hover {
-  color: var(--foreground);
+.featured__quote {
+  max-width: 62rem;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.875rem;
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
-.tcard__foot,
-.review__who {
+.who {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
   margin: 0;
 }
-.tcard__foot {
+.who--rule {
   margin-top: auto;
-  padding-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
 }
-.chip {
-  padding: 0.3rem 0.6rem;
-  border: 1px dashed color-mix(in oklab, var(--primary) 50%, transparent);
-  border-radius: 2px;
-  font-size: 0.7rem;
+.who__name {
+  font-weight: 600;
+}
+.who__meta {
+  color: var(--muted-foreground);
+}
+
+/* Two reviews in columns */
+.columns {
+  display: grid;
+  gap: 2.5rem;
+}
+.review-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: 0;
+}
+.review-col__quote {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: color-mix(in oklab, var(--foreground) 85%, transparent);
+}
+.review-col__quote p {
+  margin: 0;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+}
+.more {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-block: -0.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  cursor: pointer;
 }
-.tcard__dot {
-  color: var(--muted-foreground);
+.more:hover {
+  color: var(--foreground);
+}
+
+@media (min-width: 768px) {
+  .featured {
+    padding: 3.5rem 0;
+  }
+  .featured__quote {
+    font-size: 2.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 4rem;
+  }
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+  }
+  .featured__quote {
+    font-size: 2.875rem;
+  }
 }
 
 /* Full review dialog */
@@ -501,6 +526,7 @@ function onDialogClick(event) {
 .review__meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 0.25rem 1rem;
   margin: 0;
 }
@@ -526,53 +552,5 @@ function onDialogClick(event) {
 .review__quote p {
   margin: 0;
   white-space: pre-line;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .tcard {
-    transition: translate 0.3s;
-  }
-  .tcard:hover {
-    translate: 0 -4px;
-  }
-}
-
-/* Google rating summary + links (filled by hand in src/config/site.js) */
-.google {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem 2rem;
-  padding: 1.5rem 2rem;
-  border: 1px dashed color-mix(in oklab, var(--primary) 50%, transparent);
-  border-radius: var(--radius);
-  background: repeating-linear-gradient(
-    45deg,
-    var(--card) 0 14px,
-    color-mix(in oklab, var(--card) 94%, white) 14px 28px
-  );
-}
-.google__score {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem 0.75rem;
-  margin: 0;
-}
-.google__note {
-  font-family: var(--font-display);
-  font-size: 2.5rem;
-  font-weight: 800;
-  line-height: 1;
-}
-.google__count {
-  color: var(--muted-foreground);
-}
-.google__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
 }
 </style>
