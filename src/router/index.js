@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { applyPageMeta } from '../composables/usePageMeta'
 import { afterSwap, beforeSwap, waitForSwap } from '../composables/useRouteTransition'
+import { shopIsOpen } from '../config/site'
 
 const routes = [
   {
@@ -10,7 +11,7 @@ const routes = [
     meta: {
       title: 'Coach sportif à domicile et en salle – DinoTeam',
       description:
-        'DinoTeam : coaching sportif personnalisé à domicile et en salle avec Enzo. Réserve ton bilan gratuit et lance-toi à ton rythme.',
+        'DinoTeam : coaching sportif personnalisé à domicile et en salle avec Enzo. Réserve ton bilan gratuit : chaque évolution est unique.',
       rubric: '00',
     },
   },
@@ -18,12 +19,21 @@ const routes = [
     path: '/boutique',
     name: 'boutique',
     component: () => import('../views/BoutiqueView.vue'),
-    meta: {
-      title: 'Boutique vêtements et accessoires – DinoTeam',
-      description:
-        'Découvre la collection DinoTeam : sweats, joggings et accessoires sobres et solides aux couleurs de la team, disponibles sur la boutique en ligne.',
-      rubric: '01',
-    },
+    // While the shop is closed the page is a "hatching" teaser, kept out of search engines
+    meta: shopIsOpen
+      ? {
+          title: 'Boutique vêtements et accessoires – DinoTeam',
+          description:
+            'Découvre la collection DinoTeam : sweats, joggings et accessoires sobres et solides aux couleurs de la team, disponibles sur la boutique en ligne.',
+          rubric: '01',
+        }
+      : {
+          title: 'Boutique – éclosion en cours – DinoTeam',
+          description:
+            'La boutique DinoTeam est en train d’éclore : vêtements et accessoires arrivent très bientôt.',
+          rubric: '01',
+          noindex: true,
+        },
   },
   {
     path: '/collaborations',

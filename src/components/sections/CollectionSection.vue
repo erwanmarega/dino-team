@@ -6,7 +6,7 @@ import SectionHeading from '../SectionHeading.vue'
 import { boutique as boutiqueImg, boutiqueInterior, preloadScene } from '../../assets/scenes'
 import { warmModelViewer } from '../../composables/modelViewer'
 import { site } from '../../config/site'
-import { products } from '../../data/products'
+import { previewItems } from '../../data/products'
 
 const cabinOpen = ref(false)
 
@@ -16,8 +16,8 @@ function warmInterior() {
   warmModelViewer()
 }
 
-// Unique category labels, in order of first appearance
-const productCategories = computed(() => [...new Set(products.map((p) => p.category))])
+// Unique category labels of the preview, in order of first appearance
+const productCategories = computed(() => [...new Set(previewItems.map((p) => p.category))])
 </script>
 
 <template>
@@ -27,11 +27,11 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
         <div class="hero__content animate-rise">
           <p class="label-mono text-primary">01 — Boutique</p>
           <h1 class="hero__title">La collection <span class="text-primary">DinoTeam</span></h1>
-          <div class="hero__lede">
-            <p class="label-mono text-muted">Présentation de la marque &amp; de la collection — à écrire</p>
-            <span class="skeleton-line"></span>
-            <span class="skeleton-line skeleton-line--short"></span>
-          </div>
+          <p class="hero__lede">
+            DinoTeam, c'est aussi une identité que l'on peut porter fièrement ! Découvre une
+            collection de vêtements et d'accessoires pour t'accompagner dans tes entraînements, ton
+            quotidien et chacune de tes aventures. Il est temps d'entrer dans la cabane !
+          </p>
           <div class="hero__actions">
             <button
               type="button"
@@ -64,7 +64,7 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
         </div>
 
         <div class="items">
-          <article v-for="item in products" :key="item.num" v-reveal class="item">
+          <article v-for="item in previewItems" :key="item.num" v-reveal class="item">
             <div class="item__photo" :class="{ 'placeholder-zone': !item.photo }">
               <img
                 v-if="item.photo"
@@ -101,8 +101,11 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
 
         <div v-reveal class="cta bg-forest-gradient">
           <div>
-            <h2 class="cta__title">Tailles, prix, panier</h2>
-            <p class="cta__text text-muted">La boutique complète s'ouvre dans un nouvel onglet.</p>
+            <h2 class="cta__title">Prêt à t'équiper ?</h2>
+            <p class="cta__text text-muted">
+              Retrouve l'intégralité de nos vêtements et accessoires sur la boutique officielle
+              DinoTeam.
+            </p>
           </div>
           <a
             v-if="site.shopUrl"
@@ -127,9 +130,11 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
             </svg>
             <span class="sr-only">(nouvel onglet)</span>
           </a>
-          <span v-else class="btn btn--trail btn--xl is-off" aria-disabled="true"
-            >Boutique bientôt en ligne</span
-          >
+          <span v-else class="hatching label-mono" role="status">
+            <span class="hatching__dot" aria-hidden="true"></span>
+            Éclosion en cours
+            <span class="sr-only">: la boutique en ligne arrive bientôt.</span>
+          </span>
         </div>
       </div>
     </section>
@@ -141,16 +146,22 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
 .hero {
   min-height: 88svh;
 }
+/* Content centered and raised (was pinned to the bottom of the scene) */
 .hero__inner {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
+  align-items: center;
   min-height: 88svh;
   padding-top: 7rem;
-  padding-bottom: 4rem;
+  padding-bottom: 6rem;
+  text-align: center;
 }
 .hero__content {
-  max-width: 36rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 40rem;
 }
 .hero__title {
   margin-top: 1.25rem;
@@ -160,21 +171,12 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
   overflow-wrap: break-word;
 }
 .hero__lede {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+  max-width: 34rem;
   margin-top: 1.5rem;
-  max-width: 28rem;
-}
-.skeleton-line {
-  display: block;
-  width: 100%;
-  height: 0.6rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--foreground) 14%, transparent);
-}
-.skeleton-line--short {
-  width: 60%;
+  font-size: 1.0625rem;
+  /* Lighter than --muted-foreground: it sits on a photo, not a flat surface */
+  color: color-mix(in oklab, var(--foreground) 85%, transparent);
+  text-shadow: 0 1px 12px oklch(0.13 0.008 155 / 0.6);
 }
 /* Enter button: big, glowing, pulsing */
 .hero__enter {
@@ -200,13 +202,32 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.75rem;
   margin-top: 2rem;
 }
-.is-off {
-  cursor: not-allowed;
-  opacity: 0.6;
-  pointer-events: none;
+/* "Hatching" badge: the online shop is not live yet */
+.hatching {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  padding: 0.75rem 1.25rem;
+  border: 1px dashed color-mix(in oklab, var(--primary) 60%, transparent);
+  border-radius: 999px;
+  color: var(--primary);
+}
+.hatching__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: hatching-blink 1.6s ease-in-out infinite;
+}
+@keyframes hatching-blink {
+  50% {
+    opacity: 0.25;
+  }
 }
 
 .collection {
@@ -365,7 +386,8 @@ const productCategories = computed(() => [...new Set(products.map((p) => p.categ
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero__enter::after {
+  .hero__enter::after,
+  .hatching__dot {
     animation: none;
   }
 }

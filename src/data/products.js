@@ -23,3 +23,13 @@ export const products = [
   { num: '05', category: 'Tapis', name: '', price: '', description: '', photo: null, url: '', model: '/models/tapis.glb', spot: { x: 87, y: 66 }, crop: { x: 76.6, y: 60.6, w: 16.7, h: 16 } },
   { num: '06', category: 'Élastiques de muscu', name: '', price: '', description: '', photo: null, url: '', model: '/models/elastique.glb', spot: { x: 17, y: 69 }, crop: { x: 9.6, y: 56.4, w: 16.1, h: 35.6 } },
 ]
+
+// Grid preview on the Boutique page: a few highlights only (the cabin shows the full range).
+// Either a product num from `products`, or a standalone item that is not in the cabin
+// (same fields as above, without spot / crop / model).
+const previewNums = ['02', '01', '03']
+
+export const previewItems = [
+  ...previewNums.map((num) => products.find((p) => p.num === num)),
+  { num: 'G1', category: 'Gourdes', name: '', price: '', photo: null },
+]

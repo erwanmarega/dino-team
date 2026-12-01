@@ -5,6 +5,7 @@
  * and set `category` to one of the ids in `categories`.
  * Optional fields (url, socials, email, phone, location…) can be '' or omitted: they are
  * simply not displayed.
+ * Set `gold: true` to frame a highlighted partner with a gold border.
  * To add a photo: drop the file in src/assets/partners/, then at the top of this file:
  *   import enzoPhoto from '../assets/partners/enzo.jpg'
  * and use `photo: enzoPhoto`. Keep `photo: null` to show the "[PHOTO]" placeholder.
@@ -40,7 +41,7 @@ export const partners = [
     specialty: 'Perte de poids, prise de masse, remise en forme',
     category: 'sport',
     description: "[Présentation de l'activité en 2–3 phrases.]",
-    location: 'Seine-et-Marne (77)',
+    location: 'Île-de-France (77, 92, 94)',
     photo: enzoPhoto,
     url: '',
     socials: {
@@ -49,6 +50,7 @@ export const partners = [
     },
     email: 'enzocoaching77@gmail.com',
     phone: '07 70 80 86 08',
+    gold: true,
   },
   {
     num: '002',

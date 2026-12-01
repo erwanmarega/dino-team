@@ -12,20 +12,19 @@ const fullName = [site.coachFirstName, site.coachLastName]
   .join(" ");
 
 const creds = [
-  { term: "Diplôme", value: "Licence STAPS" },
-  { term: "Carte pro", value: "[N° CARTE PRO]" },
-  { term: "Secteur", value: "Seine-et-Marne (77)" },
+  { term: "Diplôme", value: "Licence STAPS – EM" },
+  { term: "Public", value: "de 18 à 99+ ans" },
+  { term: "Secteur", value: "77, 92, 94" },
 ];
 const subnav = [
   { href: "#top", n: "I", label: "Présentation" },
-  { href: "#fiches", n: "II", label: "Formules & tarifs" },
-  { href: "#temoignages", n: "III", label: "Évolutions" },
+  { href: "#fiches", n: "II", label: "Accompagnement" },
+  { href: "#temoignages", n: "III", label: "Témoignages" },
 ];
-// Goal badges; `icon` selects the inline SVG (dumbbell | flame | jaw)
+// Goal badges; `icon` selects the inline SVG (dumbbell | heart | jaw)
 const goals = [
   { key: "muscu", label: "Musculation", icon: "dumbbell" },
-  { key: "masse", label: "Prise de masse", icon: "dumbbell" },
-  { key: "poids", label: "Perte de poids", icon: "flame" },
+  { key: "sante", label: "Sport et santé", icon: "heart" },
   { key: "autres", label: "Et bien d'autres", icon: "jaw" },
 ];
 </script>
@@ -46,9 +45,11 @@ const goals = [
           Chaque évolution<br /><span class="text-primary">est</span> unique.
         </h1>
         <p class="hero__text">
-          Fondateur de DinoTeam, coach diplômé en Seine-et-Marne. Perte de
-          poids, prise de masse ou remise en forme : on fait évoluer ton
-          entraînement étape par étape, à domicile ou en salle.
+          Bienvenue dans l'univers DinoTeam. Je suis {{ firstName }}, fondateur
+          de la marque et coach sportif diplômé. J'ai la conviction que chacun
+          peut progresser, peu importe qui il est et d'où il part ! Mon rôle est
+          de t'accompagner vers tes objectifs, quels qu'ils soient, mais surtout
+          que tu y prennes du plaisir !
         </p>
         <svg
           class="lifeline"
@@ -85,10 +86,12 @@ const goals = [
               <template v-if="g.icon === 'dumbbell'">
                 <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
               </template>
-              <template v-else-if="g.icon === 'flame'">
+              <template v-else-if="g.icon === 'heart'">
+                <!-- Heart with a pulse line -->
                 <path
-                  d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3-1-5 1-8z"
+                  d="M12 20s-7.5-4.6-9-9.3C2 7.6 4 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8C20 4.5 22 7.6 21 10.7 19.5 15.4 12 20 12 20z"
                 />
+                <path d="M3.5 12h4l1.5-2.5 2 4.5 1.5-2h4" />
               </template>
               <template v-else>
                 <!-- Open jaw: upper and lower arches with interleaved fangs -->
@@ -136,10 +139,11 @@ const goals = [
             ><span class="text-muted">DT-0001</span>
           </div>
           <div>Nom : {{ fullName }}</div>
-          <div>Espèce : coach sportif</div>
-          <div>Habitat : Seine-et-Marne (77)</div>
+          <div>Espèce : COACH SPORTIF</div>
+          <div>Habitat : Île-de-France</div>
+          <div>Mission : Te faire évoluer</div>
           <div>
-            Statut : <span class="text-primary">● en pleine évolution</span>
+            Statut : <span class="text-primary">● En constante évolution</span>
           </div>
         </figcaption>
       </figure>
@@ -169,7 +173,7 @@ const goals = [
   margin-top: 1.25rem;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(4rem, 17vw, 5.5rem);
+  font-size: clamp(3.25rem, 14vw, 4.75rem);
   line-height: 1;
   text-transform: uppercase;
 }
@@ -393,7 +397,7 @@ const goals = [
   color: var(--foreground);
 }
 
-/* Phones: tighter stack so the photo comes sooner (goal badges 2x2) */
+/* Phones: tighter stack so the photo comes sooner (goal badges 2 per row) */
 @media (max-width: 639px) {
   .goals {
     display: grid;
@@ -403,18 +407,23 @@ const goals = [
     padding: 0.5rem 0.625rem;
     letter-spacing: 0.04em;
   }
+  /* Odd count: the last badge takes the full row */
+  .goal:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   .hero__creds {
     margin-top: 1.5rem;
   }
 }
 @media (min-width: 640px) {
   .hero__title {
-    font-size: 6rem;
+    font-size: 5rem;
   }
 }
 @media (min-width: 768px) {
   .subnav {
     display: flex;
+    bottom: 0.75rem;
   }
 }
 @media (min-width: 1024px) {
@@ -422,7 +431,7 @@ const goals = [
     grid-template-columns: 1.15fr 1fr;
   }
   .hero__title {
-    font-size: 8.5rem;
+    font-size: 7rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

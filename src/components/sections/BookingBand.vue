@@ -1,17 +1,16 @@
 <script setup>
 import BookingLink from '../BookingLink.vue'
-import { site } from '../../config/site'
 </script>
 
 <template>
   <section class="closing" aria-labelledby="closing-title">
     <div v-reveal class="container closing__inner">
-      <p class="label-mono text-primary">Prêt à te lancer ?</p>
       <h2 id="closing-title" class="closing__title">
-        Ton premier pas avec <span class="text-primary">{{ site.coachFirstName }}</span>
+        Prêt pour <span class="text-primary">l'aventure ?</span>
       </h2>
       <p class="text-muted closing__text">
-        Un bilan gratuit pour faire le point sur tes objectifs et construire un plan à ton rythme.
+        Peu importe ton niveau, tes objectifs ou tes hésitations, prenons le temps d'en discuter.
+        Tout commence par un échange !
       </p>
       <div class="closing__actions">
         <BookingLink class="btn btn--leaf btn--xl">Réserver mon bilan gratuit</BookingLink>

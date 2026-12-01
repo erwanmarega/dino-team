@@ -1,7 +1,7 @@
 <script setup>
 import SectionHeading from '../SectionHeading.vue'
 import BookingLink from '../BookingLink.vue'
-import { fiches, options, infos } from '../../data/offers'
+import { fiches, options } from '../../data/offers'
 import { useSwipeTrack } from '../../composables/useSwipeTrack'
 
 // Phones: the fiches form a swipe strip (see CSS) driven by the dots
@@ -12,10 +12,11 @@ const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
   <section id="fiches" class="coaching">
     <div class="container">
       <SectionHeading v-reveal kicker="II · Accompagnement">
-        <template #title>Des milliers de façons de <span class="text-primary">s'entraîner et d'évoluer</span></template>
+        <template #title>À chacun sa façon <span class="text-primary">d'évoluer</span></template>
         <span class="coaching__lead">
-          Chaque accompagnement est différent, et surtout il est adapté à TOI. Et cela commence
-          forcément par un premier contact, un bilan et des objectifs fixés.
+          Chaque accompagnement est unique, car il est avant tout adapté à TOI ! Tes objectifs, tes
+          besoins, tes préférences et ton quotidien sont au cœur de notre démarche. Tout commence
+          par une rencontre, un premier échange et un bilan personnalisé.
         </span>
       </SectionHeading>
 
@@ -23,7 +24,7 @@ const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
         ref="track"
         class="fiches"
         role="region"
-        aria-label="Formules, faire défiler horizontalement"
+        aria-label="Accompagnements, faire défiler horizontalement"
         tabindex="0"
         @scroll.passive="onScroll"
       >
@@ -43,7 +44,12 @@ const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
               <span class="text-primary">Fiche n°{{ fiche.num }}</span>
               <span class="text-muted">{{ fiche.kind }}</span>
             </div>
-            <h3 class="fiche__title">{{ fiche.title }}</h3>
+            <h3 class="fiche__title">
+              {{ fiche.title }}
+              <span v-if="fiche.nickname" class="fiche__nickname label-mono text-primary">{{
+                fiche.nickname
+              }}</span>
+            </h3>
             <p class="text-muted">{{ fiche.text }}</p>
             <dl class="fiche__details">
               <template v-for="[term, value] in fiche.details" :key="term">
@@ -51,8 +57,11 @@ const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
                 <dd>{{ value }}</dd>
               </template>
             </dl>
+            <p v-if="fiche.perk" class="fiche__perk label-mono">{{ fiche.perk }}</p>
           </div>
-          <span v-if="fiche.upcoming" class="fiche__banner label-mono" aria-hidden="true">À venir</span>
+          <span v-if="fiche.upcoming" class="fiche__banner label-mono" aria-hidden="true">{{
+            fiche.banner
+          }}</span>
           <span v-if="fiche.upcoming" class="sr-only">Offre à venir, pas encore disponible.</span>
         </article>
       </div>
@@ -71,26 +80,21 @@ const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
       </div>
 
       <div v-reveal class="options">
-        <h3 class="options__title">Prestations &amp; options</h3>
+        <h3 class="options__title">Au-delà de l'entraînement</h3>
         <ul class="options__list">
           <li v-for="o in options" :key="o.title" class="option">
             <div class="option__main">
               <span class="option__name">{{ o.title }}</span>
               <span class="text-muted option__text">{{ o.text }}</span>
+              <small v-if="o.note" class="text-muted option__note">{{ o.note }}</small>
             </div>
             <span class="label-mono text-primary option__tag">{{ o.tag }}</span>
           </li>
         </ul>
-        <p class="text-muted options__infos">
-          <strong>Infos utiles</strong>
-          <template v-for="[term, value] in infos" :key="term">
-            · {{ term }} : {{ value }}
-          </template>
-        </p>
       </div>
 
       <div v-reveal class="coaching__cta">
-        <p class="coaching__cta-text">Tout commence par un bilan, offert.</p>
+        <p class="coaching__cta-text">Et si ton aventure commençait aujourd'hui ?</p>
         <BookingLink class="btn btn--leaf btn--xl">Réserver mon bilan gratuit</BookingLink>
         <p class="label-mono text-muted">Sans engagement · 30 min</p>
       </div>
@@ -220,6 +224,23 @@ const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
   margin: 0;
   font-weight: 500;
 }
+.fiche__nickname {
+  display: block;
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+/* Bottom-right badge under the details (e.g. tax credit) */
+.fiche__perk {
+  align-self: flex-end;
+  margin: -0.25rem 0 0;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid color-mix(in oklab, var(--primary) 60%, transparent);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  color: var(--primary);
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .fiche:not(.fiche--upcoming):hover {
     translate: 0 -4px;
@@ -280,6 +301,10 @@ const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
     grid-column: 1 / -1;
     grid-row: 2;
   }
+  .options .option__note {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
 }
 .options__title {
   margin-bottom: 1rem;
@@ -315,15 +340,15 @@ const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length)
 .option__text {
   font-size: 0.875rem;
 }
+.option__note {
+  margin-top: 0.375rem;
+  font-size: 0.6875rem;
+  font-style: italic;
+  line-height: 1.4;
+  opacity: 0.8;
+}
 .option__tag {
   flex-shrink: 0;
-}
-.options__infos {
-  margin-top: 1rem;
-  font-size: 0.875rem;
-}
-.options__infos strong {
-  color: var(--foreground);
 }
 .coaching__cta {
   display: flex;
