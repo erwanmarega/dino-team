@@ -15,8 +15,6 @@ const socialLabels = {
   x: 'X',
 }
 
-const code = computed(() => `DT-0${String(props.partner.num).padStart(3, '0')}`)
-
 // Only one social link is displayed: Instagram if present, else the first non-empty one
 const social = computed(() => {
   const entries = Object.entries(props.partner.socials || {}).filter(([, href]) => href)
@@ -31,52 +29,44 @@ const social = computed(() => {
 const jobLine = computed(() =>
   [props.partner.job, props.partner.specialty].filter(Boolean).join(' · '),
 )
+
+// "Category — Location", skipping whichever is empty
+const metaLine = computed(() =>
+  [props.categoryLabel, props.partner.location].filter(Boolean).join(' — '),
+)
+
+const hasLinks = computed(
+  () => Boolean(social.value || props.partner.email || props.partner.phone || props.partner.url),
+)
 </script>
 
 <template>
-  <article class="spec glass shadow-card" :class="{ 'spec--gold': partner.gold }">
-    <div class="spec__head">
-      <span class="label-mono text-primary">Partenaire {{ partner.num }}</span>
-      <span class="label-mono text-muted">{{ code }}</span>
-    </div>
-
-    <!-- Photo + identity: stacked from 640px, side by side (thumbnail) on phones -->
-    <div class="spec__top">
-      <div class="spec__photo">
-        <img
-          v-if="partner.photo"
-          :src="partner.photo"
-          :alt="`${partner.name}, ${partner.job}`"
-          loading="lazy"
-        />
-        <span v-else class="spec__placeholder label-mono">[PHOTO]</span>
-      </div>
-      <div class="spec__id">
-        <h3 class="spec__name">{{ partner.name }}</h3>
-        <div v-if="jobLine" class="spec__jobrow">
-          <span class="label-mono text-muted">Métier</span>
-          <span class="spec__job text-primary">{{ jobLine }}</span>
-        </div>
-      </div>
+  <!-- Editorial card: photo, serif name + number, job, meta line, underlined links -->
+  <article class="spec" :class="{ 'spec--gold': partner.gold }">
+    <div class="spec__photo">
+      <img
+        v-if="partner.photo"
+        :src="partner.photo"
+        :alt="`${partner.name}, ${partner.job}`"
+        loading="lazy"
+      />
+      <span v-else class="spec__placeholder label-mono">Photo à venir</span>
     </div>
 
     <div class="spec__body">
+      <div class="spec__id">
+        <h3 class="spec__name">{{ partner.name }}</h3>
+        <span class="spec__num label-mono">{{ partner.num }}</span>
+      </div>
 
-      <dl v-if="categoryLabel || partner.location" class="spec__rows">
-        <div v-if="categoryLabel" class="spec__row">
-          <dt class="label-mono text-muted">Catégorie</dt>
-          <dd>{{ categoryLabel }}</dd>
-        </div>
-        <div v-if="partner.location" class="spec__row">
-          <dt class="label-mono text-muted">Habitat</dt>
-          <dd>{{ partner.location }}</dd>
-        </div>
-      </dl>
+      <p v-if="jobLine" class="spec__job">
+        <span class="spec__job-label label-mono">Métier</span>
+        <span class="text-primary">{{ jobLine }}</span>
+      </p>
 
-      <ul
-        v-if="partner.url || social || partner.email || partner.phone"
-        class="spec__links"
-      >
+      <p v-if="metaLine" class="spec__meta">{{ metaLine }}</p>
+
+      <ul v-if="hasLinks" class="spec__links">
         <li v-if="social">
           <a :href="social.href" target="_blank" rel="noopener">{{ social.label }}</a>
         </li>
@@ -98,135 +88,90 @@ const jobLine = computed(() =>
 .spec {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
-  border-radius: var(--radius);
-  font-size: 0.875rem;
-  transition:
-    translate 0.3s ease,
-    border-color 0.3s ease;
-}
-.spec__head {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.625rem 1rem;
-  border-bottom: 1px solid color-mix(in oklab, var(--primary) 20%, transparent);
+  gap: 1.25rem;
+  font-size: 0.9375rem;
 }
 .spec__photo {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--card);
-  border-bottom: 1px solid var(--border);
 }
 .spec__photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center top;
+  transition: scale 0.6s ease;
 }
 .spec__placeholder {
+  padding: 0.5rem;
   color: var(--muted-foreground);
-}
-.spec__id {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.25rem 1rem 0;
+  text-align: center;
 }
 .spec__body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem 1.25rem;
+  gap: 0.875rem;
+  min-width: 0;
+}
+.spec__id {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
 }
 .spec__name {
+  min-width: 0;
+  font-family: var(--font-serif);
   font-size: 2rem;
-  font-weight: 800;
-  line-height: 1;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
-/* Phones: square thumbnail next to the name instead of a full-width photo,
-   which roughly halves the card height. */
-@media (max-width: 639px) {
-  .spec__top {
-    display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem 1rem 0;
-  }
-  .spec__photo {
-    aspect-ratio: 1;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .spec__id {
-    gap: 0.5rem;
-    padding: 0;
-  }
-  .spec__name {
-    font-size: 1.625rem;
-  }
-  .spec__body {
-    padding-top: 1rem;
-  }
-  /* Raised specificity: .spec__row is declared further down */
-  .spec .spec__row {
-    grid-template-columns: 6.5rem 1fr;
-  }
+.spec__num {
+  flex: none;
+  color: var(--primary);
 }
-.spec__rows {
-  margin: 0;
-}
-.spec__row {
-  display: grid;
-  grid-template-columns: 7.5rem 1fr;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--border);
-}
-.spec__row:last-child {
-  border-bottom: 1px solid var(--border);
-}
-.spec__row dd {
-  margin: 0;
-  font-weight: 500;
-}
-.spec__jobrow {
+.spec__job {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid color-mix(in oklab, var(--primary) 25%, transparent);
+  gap: 0.25rem 0.625rem;
+  margin: 0;
 }
-.spec__job {
-  font-weight: 600;
+.spec__job-label {
+  color: var(--muted-foreground);
+  font-size: 0.65rem;
+}
+.spec__meta {
+  margin: 0;
+  color: color-mix(in oklab, var(--foreground) 75%, transparent);
 }
 .spec__links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   margin: auto 0 0;
-  padding: 0.875rem 0 0;
+  padding: 1rem 0 0;
   list-style: none;
   border-top: 1px solid var(--border);
 }
 .spec__links a {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  /* Underline (not a border) so it stays under the text when the link grows taller */
+  font-size: 0.875rem;
+  font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--primary) 50%, transparent);
-  text-underline-offset: 0.4em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
   overflow-wrap: anywhere;
+  transition: color 0.2s;
+}
+.spec__links a:hover {
+  color: var(--primary);
 }
 /* Touch screens: 44px-tall tap targets; the row height replaces the row gap */
 @media (pointer: coarse) {
@@ -240,27 +185,42 @@ const jobLine = computed(() =>
     min-height: 2.75rem;
   }
 }
-/* Highlighted partner: gold frame and soft gold glow */
+/* Phones: thumbnail next to the identity instead of a full-width photo */
+@media (max-width: 639px) {
+  .spec {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+  }
+  .spec__placeholder {
+    font-size: 0.6rem;
+  }
+  .spec__body {
+    gap: 0.5rem;
+  }
+  .spec__name {
+    font-size: 1.625rem;
+  }
+}
+/* Highlighted partner (people who helped build the brand): gold photo frame and number */
 .spec--gold {
   --gold: oklch(0.82 0.13 85);
-  border: 2px solid var(--gold);
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--gold) 35%, transparent),
-    0 0 28px -6px color-mix(in oklab, var(--gold) 55%, transparent);
 }
-.spec--gold .spec__jobrow {
+.spec--gold .spec__photo {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  box-shadow: 0 0 32px -8px color-mix(in oklab, var(--gold) 60%, transparent);
+}
+.spec--gold .spec__num {
+  color: var(--gold);
+}
+.spec--gold .spec__links {
   border-top-color: color-mix(in oklab, var(--gold) 40%, transparent);
 }
-.spec--gold .spec__head {
-  border-bottom-color: color-mix(in oklab, var(--gold) 40%, transparent);
-}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .spec:hover {
-    translate: 0 -6px;
-    border-color: var(--primary);
-  }
-  .spec--gold:hover {
-    border-color: var(--gold);
+  .spec:hover .spec__photo img {
+    scale: 1.04;
   }
 }
 </style>
