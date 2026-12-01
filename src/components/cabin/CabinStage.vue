@@ -12,11 +12,18 @@ defineProps({
   holeNums: { type: Array, default: () => [] },
   selectedNum: { type: String, default: null },
 })
-const emit = defineEmits(['select'])
+const emit = defineEmits(['select', 'interact'])
 
 const PHONE = '(max-width: 720px)'
 const SCROLL_MAX_MS = 800 // fallback when `scrollend` is not supported
 const BAR_PX = 76 // bottom bar height, below the sheet
+// Opening tour on phones: [target, duration ms, pause after ms]; the photo is wider
+// than the screen, so it glides to each edge to show every item, then comes back.
+const TOUR = [
+  ['start', 900, 250],
+  ['end', 1800, 250],
+  ['center', 1000, 0],
+]
 
 const pan = ref(null)
 const stage = ref(null)
@@ -36,6 +43,7 @@ function centerOffsets() {
 }
 
 function scrollTo(target, smooth) {
+  stopTour()
   const el = pan.value
   if (!el) return Promise.resolve()
   const left = Math.round(target.left)
@@ -68,6 +76,52 @@ function panTo(num, smooth = true) {
   return scrollTo({ left: Math.min(Math.max(0, left), maxLeft), top: Math.min(Math.max(0, top), maxTop) }, smooth)
 }
 
+// Any programmatic scroll or user gesture bumps the id, which stops a running tour
+let tourId = 0
+function stopTour() {
+  tourId++
+}
+
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
+
+/** Eased horizontal glide (native smooth scroll has no duration control). Resolves false if interrupted. */
+function glide(left, ms, id) {
+  return new Promise((resolve) => {
+    const el = pan.value
+    if (!el) return resolve(false)
+    const from = el.scrollLeft
+    const start = performance.now()
+    const step = (now) => {
+      if (id !== tourId || !pan.value) return resolve(false)
+      const t = Math.min(1, (now - start) / ms)
+      el.scrollLeft = from + (left - from) * easeInOut(t)
+      if (t < 1) requestAnimationFrame(step)
+      else resolve(true)
+    }
+    requestAnimationFrame(step)
+  })
+}
+
+/** Phone only: sweeps the photo edge to edge once, so every hotspot is seen. */
+async function tour() {
+  if (!isPhone() || prefersReducedMotion() || !pan.value || !stage.value) return
+  const maxLeft = stage.value.offsetWidth - pan.value.clientWidth
+  if (maxLeft < 8) return
+  const id = ++tourId
+  const targets = { start: 0, end: maxLeft, center: centerOffsets().left }
+  for (const [key, ms, pause] of TOUR) {
+    if (!(await glide(targets[key], ms, id))) return
+    if (pause) await wait(pause)
+    if (id !== tourId) return
+  }
+}
+
+/** First touch / click / wheel on the photo: the user takes over. */
+function onUserInput() {
+  stopTour()
+  emit('interact')
+}
+
 function onResize() {
   center()
 }
@@ -76,7 +130,10 @@ onMounted(() => {
   center()
   window.addEventListener('resize', onResize)
 })
-onBeforeUnmount(() => window.removeEventListener('resize', onResize))
+onBeforeUnmount(() => {
+  stopTour()
+  window.removeEventListener('resize', onResize)
+})
 
 defineExpose({
   pan,
@@ -84,11 +141,20 @@ defineExpose({
   panEnabled: isPhone,
   panTo,
   panHome: () => center(true),
+  tour,
+  stopTour,
 })
 </script>
 
 <template>
-  <div ref="pan" class="pan" :style="{ '--ratio': INTERIOR_RATIO }">
+  <div
+    ref="pan"
+    class="pan"
+    :style="{ '--ratio': INTERIOR_RATIO }"
+    @touchstart.passive="onUserInput"
+    @pointerdown="onUserInput"
+    @wheel.passive="onUserInput"
+  >
     <div ref="stage" class="stage">
       <img
         ref="img"

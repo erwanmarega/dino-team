@@ -39,6 +39,15 @@ let opener = null
 const mounted = ref(false)
 const phase = ref('closed')
 const entryVisible = ref(false)
+// Phones: "swipe to explore" hint, shown once inside until the first gesture
+const hint = ref(false)
+
+/** Phones only: show the swipe hint and sweep the photo once (tour skips reduced motion). */
+function startExplore() {
+  if (!stageRef.value?.panEnabled()) return
+  hint.value = true
+  stageRef.value.tour()
+}
 
 const lifeAnims = new Set()
 let lifeId = 0
@@ -71,6 +80,7 @@ async function enter() {
   cancelLife()
   opener = document.activeElement
   selectedNum.value = null
+  hint.value = false
   reset()
   mounted.value = true
   entryVisible.value = !prefersReducedMotion()
@@ -88,6 +98,7 @@ async function enter() {
     await nextTick()
     closeBtn.value?.focus()
     play(root.value, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS }, lifeAnims)
+    startExplore()
     return
   }
 
@@ -110,7 +121,9 @@ async function enter() {
     lifeAnims,
   )
   await entryRef.value?.fadeOut(REVEAL_MS * 0.75)
-  if (id === lifeId) entryVisible.value = false
+  if (id !== lifeId) return
+  entryVisible.value = false
+  startExplore()
 }
 
 async function leave() {
@@ -121,6 +134,8 @@ async function leave() {
   stopFlights(true)
   phase.value = 'leaving'
   entryVisible.value = false
+  hint.value = false
+  stageRef.value?.stopTour()
   const reduced = prefersReducedMotion()
   await play(
     root.value,
@@ -143,6 +158,7 @@ async function leave() {
 
 function toggle(num) {
   if (phase.value !== 'in') return
+  hint.value = false
   selectedNum.value = selectedNum.value === num ? null : num
 }
 
@@ -207,7 +223,14 @@ onBeforeUnmount(() => {
     aria-labelledby="cabin-title"
     tabindex="-1"
   >
-    <CabinStage ref="stageRef" class="cabin__stage" :hole-nums="holeNums" :selected-num="selectedNum" @select="toggle" />
+    <CabinStage
+      ref="stageRef"
+      class="cabin__stage"
+      :hole-nums="holeNums"
+      :selected-num="selectedNum"
+      @select="toggle"
+      @interact="hint = false"
+    />
 
     <div class="cabin__shade" aria-hidden="true"></div>
 
@@ -239,6 +262,14 @@ onBeforeUnmount(() => {
         :object-shown="objectShown"
         @close="selectedNum = null"
       />
+    </Transition>
+
+    <Transition name="hint">
+      <p v-if="hint" class="cabin__hint label-mono" aria-hidden="true">
+        <span class="cabin__hint-arrow">←</span>
+        Glisse pour explorer
+        <span class="cabin__hint-arrow cabin__hint-arrow--end">→</span>
+      </p>
     </Transition>
 
     <CabinBar class="rise" style="--d: 700ms" :selected-num="selectedNum" @select="toggle" @exit="emit('close')" />
@@ -371,6 +402,56 @@ onBeforeUnmount(() => {
   }
 }
 
+/* Phones: swipe hint floating above the chips bar */
+.cabin__hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bar-h) + 1rem);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.6rem 1.1rem;
+  translate: -50% 0;
+  border: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
+  border-radius: 999px;
+  background: oklch(0.13 0.008 155 / 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--foreground);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cabin__hint-arrow {
+  color: var(--primary);
+  animation: hint-nudge 1.4s ease-in-out infinite;
+}
+.cabin__hint-arrow--end {
+  animation-name: hint-nudge-end;
+}
+/* Arrows nudge outwards, towards the direction to swipe */
+@keyframes hint-nudge {
+  50% {
+    translate: -4px 0;
+  }
+}
+@keyframes hint-nudge-end {
+  50% {
+    translate: 4px 0;
+  }
+}
+.hint-enter-active,
+.hint-leave-active {
+  transition:
+    opacity 0.3s ease,
+    translate 0.3s ease;
+}
+.hint-enter-from,
+.hint-leave-to {
+  opacity: 0;
+  translate: -50% 8px;
+}
+
 /* Items in flight (each flyer carries its own perspective, see itemFlight.js) */
 .flight {
   position: absolute;
@@ -384,6 +465,9 @@ onBeforeUnmount(() => {
 }
 
 @media (min-width: 721px) {
+  .cabin__hint {
+    display: none;
+  }
   .cabin__head {
     top: 2rem;
     left: 2.5rem;
@@ -403,6 +487,9 @@ onBeforeUnmount(() => {
   }
   .cabin__head {
     transition: none;
+  }
+  .cabin__hint-arrow {
+    animation: none;
   }
 }
 </style>
