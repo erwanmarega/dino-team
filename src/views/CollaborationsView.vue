@@ -1,27 +1,26 @@
 <script setup>
 import { computed, ref } from "vue";
 import SceneSection from "../components/SceneSection.vue";
-import SectionHeading from "../components/SectionHeading.vue";
 import SpecimenCard from "../components/SpecimenCard.vue";
 import { river as riverImg } from "../assets/scenes";
 import { categories, partners } from "../data/partners";
 
 const criteria = [
   {
-    title: "Professionnalisme et qualité",
-    text: "Le travail bien fait n'est pas une option.",
+    title: "Un suivi adapté",
+    text: "Des conseils alignés sur votre niveau et vos objectifs.",
   },
   {
-    title: "Passion",
-    text: "Exercer son métier par amour, avec l'envie de partager et de transmettre.",
+    title: "Des expertises complémentaires",
+    text: "Des professionnels de confiance autour de votre pratique.",
   },
   {
-    title: "Authenticité",
-    text: "Des professionnels vrais, animés par des convictions sincères.",
+    title: "Une progression durable",
+    text: "Avancer à votre rythme, avec des repères concrets.",
   },
   {
-    title: "Exigence",
-    text: "Ne jamais cesser d'apprendre, de chercher à faire mieux et d'évoluer.",
+    title: "Une relation humaine",
+    text: "Un accompagnement fondé sur l'écoute et la confiance.",
   },
 ];
 
@@ -37,7 +36,7 @@ const normalize = (value) =>
     .trim();
 
 const sorted = [...partners].sort((a, b) =>
-  String(a.num).localeCompare(String(b.num))
+  String(a.num).localeCompare(String(b.num)),
 );
 
 const labelById = Object.fromEntries(categories.map((c) => [c.id, c.label]));
@@ -47,9 +46,9 @@ const haystackByNum = Object.fromEntries(
   partners.map((p) => [
     p.num,
     normalize(
-      [p.name, p.job, p.specialty, labelById[p.category], p.location].join(" ")
+      [p.name, p.job, p.specialty, labelById[p.category], p.location].join(" "),
     ),
-  ])
+  ]),
 );
 
 // Every word of the query must appear somewhere in the partner's text
@@ -62,14 +61,14 @@ const visible = computed(() =>
   sorted.filter(
     (p) =>
       (selected.value === "all" || p.category === selected.value) &&
-      matchesQuery(p)
-  )
+      matchesQuery(p),
+  ),
 );
 
 const searching = computed(() => normalize(query.value) !== "");
 
 const currentCategory = computed(
-  () => categories.find((c) => c.id === selected.value) || null
+  () => categories.find((c) => c.id === selected.value) || null,
 );
 </script>
 
@@ -82,96 +81,95 @@ const currentCategory = computed(
       class="hero"
     >
       <div class="container hero__inner">
-        <div class="hero__content animate-rise">
-          <p class="label-mono text-primary">
-            02 — Collaborations · Le campement
+        <div class="hero__content">
+          <p class="hero__kicker text-primary">
+            Coaching sportif · Un réseau de confiance
           </p>
-          <h1 class="display-title">
+          <h1 class="display-title hero__title">
             <span class="display-title__main">Le réseau</span>
             <span class="display-title__accent">DinoTeam</span>
           </h1>
           <p class="hero__lede">
-            Bienvenue au campement DinoTeam ! Un réseau de professionnels issus
-            de différents univers, réunis par leur passion, leur savoir-faire et
-            leurs valeurs communes. Découvre celles et ceux qui participent à
-            cette aventure !
+            Le coaching ne s'arrête pas à la séance. Je m'entoure de
+            professionnels aux expertises complémentaires pour vous orienter et
+            vous accompagner au mieux, selon vos objectifs.
           </p>
-          <p class="criteria__heading label-mono text-primary">
-            L'ADN du campement
-          </p>
-          <ul class="criteria" aria-label="L'ADN du campement">
-            <li
-              v-for="c in criteria"
-              :key="c.title"
-              class="criteria__item glass"
+          <div class="hero__actions">
+            <a href="#partenaires" class="btn btn--leaf btn--xl"
+              >Découvrir le réseau</a
             >
-              <span class="criteria__title">{{ c.title }}</span>
-              <span class="criteria__text">{{ c.text }}</span>
+            <RouterLink to="/faq#contact" class="btn btn--trail btn--xl"
+              >Devenir partenaire</RouterLink
+            >
+          </div>
+        </div>
+
+        <!-- Values panel: one card, a header row, then a responsive grid -->
+        <section class="adn" aria-labelledby="adn-title">
+          <h2 id="adn-title" class="adn__title text-primary">
+            Un accompagnement complet
+          </h2>
+          <ul v-reveal-stagger="{ step: 90, variant: 'up' }" class="adn__list">
+            <li v-for="c in criteria" :key="c.title" class="adn__item">
+              <span class="adn__name">{{ c.title }}</span>
+              <span class="adn__text">{{ c.text }}</span>
             </li>
           </ul>
-        </div>
+        </section>
       </div>
     </SceneSection>
 
-    <section class="directory">
+    <section id="partenaires" class="directory">
       <div class="container">
-        <div class="directory__head">
-          <SectionHeading
-            kicker="Les partenaires"
-            title="Explorer par métier"
-          />
-          <div class="toolbar">
-            <div class="search" role="search">
-              <label for="partner-search" class="sr-only"
-                >Rechercher un nom, un métier, une catégorie ou un
-                mot-clé</label
+        <div class="directory__top">
+          <div v-reveal class="directory__head">
+            <p class="label-mono text-primary">Les partenaires</p>
+            <h2 class="directory__title">Explorer par <em>métier</em></h2>
+          </div>
+
+          <div v-reveal="{ variant: 'up', delay: 120 }" class="toolbar" role="search">
+            <div class="field field--search">
+              <label for="partner-search" class="field__label label-mono"
+                >Rechercher</label
               >
-              <svg
-                class="search__icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
               <input
                 id="partner-search"
                 v-model="query"
                 type="search"
-                class="search__input"
+                class="field__input"
                 placeholder="Nom, métier, catégorie, ville…"
                 autocomplete="off"
                 enterkeyhint="search"
               />
             </div>
-            <div class="select">
-              <label for="partner-category" class="sr-only">Catégorie</label>
-              <select
-                id="partner-category"
-                v-model="selected"
-                class="select__input"
+            <div class="field field--select">
+              <label for="partner-category" class="field__label label-mono"
+                >Filtres</label
               >
-                <option value="all">Toutes les catégories</option>
-                <option v-for="c in categories" :key="c.id" :value="c.id">
-                  {{ c.label }}
-                </option>
-              </select>
-              <svg
-                class="select__chevron"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
+              <div class="field__control">
+                <select
+                  id="partner-category"
+                  v-model="selected"
+                  class="field__input field__select"
+                >
+                  <option value="all">Toutes les catégories</option>
+                  <option v-for="c in categories" :key="c.id" :value="c.id">
+                    {{ c.label }}
+                  </option>
+                </select>
+                <svg
+                  class="field__chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </div>
             </div>
           </div>
         </div>
@@ -184,21 +182,13 @@ const currentCategory = computed(
           {{ visible.length }} partenaire{{ visible.length > 1 ? "s" : "" }}
         </p>
 
-        <div v-if="visible.length" class="grid">
+        <div v-if="visible.length" v-reveal-stagger="{ step: 90, variant: 'up' }" class="grid">
           <SpecimenCard
             v-for="p in visible"
             :key="p.num"
             :partner="p"
             :category-label="labelById[p.category] || ''"
           />
-          <RouterLink to="/faq#contact" class="join">
-            <span class="label-mono text-primary">Rejoindre le réseau</span>
-            <span class="join__title">Et si c'était toi ?</span>
-            <span class="join__text text-muted"
-              >Tu es professionnel et tu veux rejoindre le réseau ? Prendre
-              contact.</span
-            >
-          </RouterLink>
         </div>
         <template v-else>
           <p class="empty text-muted">
@@ -211,10 +201,23 @@ const currentCategory = computed(
               l'instant.</template
             >
           </p>
-          <RouterLink to="/faq#contact" class="btn btn--leaf btn--xl"
-            >Prendre contact</RouterLink
-          >
         </template>
+
+        <!-- Join band: closes the directory -->
+        <div v-reveal="{ variant: 'up' }" class="join">
+          <div class="join__head">
+            <span class="label-mono text-primary">Rejoindre le réseau</span>
+            <h3 class="join__title">Et si c'était toi ?</h3>
+          </div>
+          <div class="join__body">
+            <p class="join__text">
+              Tu es professionnel et tu veux rejoindre le réseau ?
+            </p>
+            <RouterLink to="/faq#contact" class="btn btn--leaf btn--xl"
+              >Prendre contact</RouterLink
+            >
+          </div>
+        </div>
       </div>
     </section>
   </div>
@@ -225,230 +228,345 @@ const currentCategory = computed(
   min-height: 92svh;
 }
 .hero__inner {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  display: grid;
+  align-content: end;
+  gap: 2rem;
   min-height: 92svh;
-  padding-top: 7rem;
-  padding-bottom: 4rem;
+  padding-top: 8rem;
+  padding-bottom: 3rem;
 }
 .hero__content {
   max-width: 42rem;
 }
+.hero__content > *,
+.adn {
+  animation: hero-enter 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero__content > :nth-child(1) {
+  animation-delay: 0.08s;
+}
+.hero__content > :nth-child(2) {
+  animation-delay: 0.16s;
+}
+.hero__content > :nth-child(3) {
+  animation-delay: 0.24s;
+}
+.hero__content > :nth-child(4) {
+  animation-delay: 0.32s;
+}
+.adn {
+  animation-delay: 0.4s;
+}
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__content > *,
+  .adn {
+    animation: none;
+  }
+}
+.hero__kicker {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.hero__title {
+  max-width: 12ch;
+}
 .hero__lede {
+  max-width: 36rem;
   margin-top: 1.5rem;
-  max-width: 34rem;
   font-size: 1.0625rem;
-  color: color-mix(in oklab, var(--foreground) 90%, transparent);
+  line-height: 1.7;
+  color: color-mix(in oklab, var(--foreground) 88%, transparent);
+  text-shadow: 0 1px 12px oklch(0.13 0.008 155 / 0.6);
 }
-.criteria__heading {
-  margin-top: 2rem;
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.75rem;
 }
-.criteria {
+
+.adn {
+  margin-top: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: oklch(0.13 0.008 155 / 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.adn__title {
+  margin: 0;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.adn__list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 0.75rem 0 0;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.criteria__item {
+.adn__item {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem 1.5rem;
 }
-.criteria__title {
-  font-size: 0.8125rem;
+.adn__item + .adn__item {
+  border-top: 1px solid var(--border);
+}
+.adn__name {
+  font-size: 1.0625rem;
   font-weight: 600;
-  color: var(--primary);
 }
-.criteria__text {
-  font-size: 0.75rem;
+.adn__text {
+  font-size: 0.9375rem;
+  line-height: 1.6;
   color: var(--muted-foreground);
 }
 
 .directory {
-  padding: 5rem 0;
+  padding: 5rem 0 6rem;
   background: var(--background);
 }
-.directory__head {
+/* Narrower than the global container so the portrait cards stay compact */
+.directory .container {
+  max-width: 72rem;
+}
+.directory__top {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+/* Editorial heading: light serif with a green italic word */
+.directory__title {
+  margin-top: 0.75rem;
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+.directory__title em {
+  color: var(--primary);
+  font-style: italic;
+}
+
+/* Search + category filter: labelled fields with an underline only */
+.toolbar {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
-.search {
-  position: relative;
-  width: 100%;
-  max-width: 22rem;
-}
-.search__icon {
-  position: absolute;
-  top: 50%;
-  left: 1rem;
-  width: 1.125rem;
-  height: 1.125rem;
-  translate: 0 -50%;
-  color: var(--muted-foreground);
-  pointer-events: none;
-}
-.search__input {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.5rem 1rem 0.5rem 2.75rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
-  font: inherit;
-  font-size: 1rem;
-  transition: border-color 0.2s;
-}
-.search__input::placeholder {
-  color: var(--muted-foreground);
-}
-.search__input:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-color: var(--primary);
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-.toolbar {
+.field {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  width: 100%;
+  gap: 0.5rem;
+  min-width: 0;
 }
-.toolbar .search {
-  max-width: none;
+.field__label {
+  color: var(--muted-foreground);
 }
-.select {
+.field__control {
   position: relative;
-  width: 100%;
 }
-.select__input {
+.field__input {
   width: 100%;
   min-height: 44px;
-  padding: 0.5rem 2.75rem 0.5rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--card);
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--foreground) 35%, transparent);
+  border-radius: 0;
+  background: transparent;
   color: var(--foreground);
-  color-scheme: dark;
   font: inherit;
   font-size: 1rem;
-  appearance: none;
-  cursor: pointer;
-  text-overflow: ellipsis;
   transition: border-color 0.2s;
 }
-.select__input:hover {
-  border-color: var(--primary);
+.field__input::placeholder {
+  color: var(--muted-foreground);
 }
-.select__input:focus-visible {
+.field__input:hover,
+.field__input:focus {
+  border-bottom-color: var(--primary);
+}
+.field__input:focus-visible {
   outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-color: var(--primary);
+  outline-offset: 4px;
 }
-.select__chevron {
+.field__select {
+  padding-right: 2rem;
+  appearance: none;
+  color-scheme: dark;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.field__select option {
+  background: var(--card);
+  color: var(--foreground);
+}
+.field__chevron {
   position: absolute;
   top: 50%;
-  right: 1rem;
-  width: 1.125rem;
-  height: 1.125rem;
+  right: 0.25rem;
+  width: 0.875rem;
+  height: 0.875rem;
   translate: 0 -50%;
   color: var(--muted-foreground);
   pointer-events: none;
 }
-/* Phones: shorter "join" card (declared after .join below, so raised specificity) */
-@media (max-width: 639px) {
-  .grid .join {
-    min-height: 10rem;
-  }
-}
+
 .examples {
   margin-top: 1rem;
   font-size: 0.875rem;
 }
+/* Count with a hairline under it, separating the filters from the grid */
 .count {
-  margin-top: 1.5rem;
+  margin-top: 3rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
 }
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  margin-top: 1rem;
+  gap: 2.5rem;
+  margin-top: 2.5rem;
 }
 .empty {
-  margin: 1rem 0 1.5rem;
+  margin: 2.5rem 0 1.5rem;
   padding: 3rem 1.5rem;
   border: 1px dashed var(--border);
-  border-radius: var(--radius);
   text-align: center;
 }
+
+/* "Join" band: green hairline, serif italic title, text + button */
 .join {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  min-height: 16rem;
-  padding: 1.5rem;
-  border: 1px dashed color-mix(in oklab, var(--primary) 50%, transparent);
-  border-radius: var(--radius);
-  text-align: center;
-  transition: background-color 0.2s;
+  gap: 1.5rem;
+  margin-top: 4.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--primary);
 }
-.join:hover {
-  background: var(--color-accent);
+.join__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
 }
 .join__title {
-  font-family: var(--font-display);
-  font-size: 1.875rem;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-family: var(--font-serif);
+  font-size: clamp(2.5rem, 7vw, 3.5rem);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1;
+  text-transform: none;
+}
+.join__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
 }
 .join__text {
-  font-size: 0.875rem;
+  margin: 0;
+  color: color-mix(in oklab, var(--foreground) 75%, transparent);
 }
 
 @media (min-width: 640px) {
   .toolbar {
     flex-direction: row;
+    gap: 2rem;
   }
-  .toolbar .search {
-    flex: 1;
+  .field--search {
+    width: 16rem;
   }
-  .select {
-    flex: 1;
+  .field--select {
+    width: 14rem;
   }
-  .criteria {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .adn__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adn__item:nth-child(2) {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+  .adn__item:nth-child(4) {
+    border-left: 1px solid var(--border);
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem;
+  }
+  .join {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.5rem;
   }
 }
 @media (min-width: 1024px) {
-  .directory__head {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1.15fr) minmax(20rem, 0.85fr);
+    align-content: center;
+    align-items: end;
+    column-gap: clamp(3rem, 7vw, 7rem);
+    row-gap: 2rem;
+    padding-top: 7rem;
+    padding-bottom: 4rem;
+  }
+  .hero__content {
+    max-width: 44rem;
+  }
+  .adn {
+    align-self: end;
+  }
+  .adn__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adn__item + .adn__item {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+  .adn__item:nth-child(2) {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+  .adn__item:nth-child(4) {
+    border-left: 1px solid var(--border);
+  }
+  .directory__top {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
   }
-  .toolbar {
-    width: 42rem;
-  }
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__content > *,
+  .adn {
+    animation: none;
   }
 }
 </style>
