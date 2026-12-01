@@ -14,6 +14,7 @@
  *   Gradients/shadows: --gradient-canopy  --gradient-side  --gradient-forest
  *             --shadow-glow  --shadow-card
  *   Misc:     --radius (.375rem)  --font-display  --font-sans  --font-mono
+ *             --font-serif (Newsreader light, editorial headings)
  *
  * UTILITIES
  *   .container            max-width 80rem, 1.5rem padding (2rem >= 768px)
@@ -74,6 +75,7 @@
   --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --font-sans: 'Manrope', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-serif: 'Newsreader', Georgia, serif;
 
   font-family: var(--font-sans);
   line-height: 1.55;

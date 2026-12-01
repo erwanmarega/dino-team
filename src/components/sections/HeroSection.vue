@@ -41,9 +41,7 @@ const goals = [
         <p class="label-mono text-primary">
           00 — Coaching sportif · Entrée dans l'univers DinoTeam
         </p>
-        <h1 class="hero__title">
-          Chaque évolution<br /><span class="text-primary">est</span> unique.
-        </h1>
+        <h1 class="hero__title">Chaque évolution est unique</h1>
         <p class="hero__text">
           Bienvenue dans l'univers DinoTeam. Je suis {{ firstName }}, fondateur
           de la marque et coach sportif diplômé. J'ai la conviction que chacun
