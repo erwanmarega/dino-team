@@ -11,7 +11,7 @@ export default [
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['api/**/*.js', '*.config.js', '**/*.test.js', '**/*.spec.js', 'tests/**/*.js'],
+    files: ['server.js', 'api/**/*.js', '*.config.js', '**/*.test.js', '**/*.spec.js', 'tests/**/*.js'],
     languageOptions: { globals: globals.node },
   },
   {
