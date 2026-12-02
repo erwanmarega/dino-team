@@ -13,12 +13,12 @@
  *             --color-muted   (reference --muted: subtle surface)
  *   Gradients/shadows: --gradient-canopy  --gradient-side  --gradient-forest
  *             --shadow-glow  --shadow-card
- *   Misc:     --radius (.375rem)  --font-display  --font-sans  --font-mono
- *             --font-serif (Newsreader light, editorial headings)
+ *   Misc:     --radius (.375rem)  --font-display  --font-sans
+ *   Type:     only 2 families: Big Shoulders Display (titles) + Manrope (rest)
  *
  * UTILITIES
  *   .container            max-width 80rem, 1.5rem padding (2rem >= 768px)
- *   .label-mono           small uppercase mono label (rubric numbers, kickers)
+ *   .label-caps           small uppercase label (rubric numbers, kickers)
  *   .text-primary         leaf-green text
  *   .text-muted           muted-foreground text
  *   .font-display         display font, uppercase
@@ -55,7 +55,7 @@
   --primary: var(--leaf);
   --primary-foreground: oklch(0.16 0.03 155);
   --color-muted: oklch(0.21 0.012 155);
-  --muted-foreground: oklch(0.7 0.012 150);
+  --muted-foreground: oklch(0.76 0.012 150);
   --color-accent: oklch(0.26 0.04 152);
   --destructive: oklch(0.62 0.2 28);
   --border: oklch(1 0 0 / 12%);
@@ -81,8 +81,6 @@
 
   --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --font-sans: 'Manrope', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --font-serif: 'Newsreader', Georgia, serif;
 
   font-family: var(--font-sans);
   line-height: 1.55;
@@ -196,11 +194,13 @@ a:not(.btn):hover {
 }
 
 /* ---------- Type ---------- */
-.label-mono {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
+.label-caps {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 .font-display {
@@ -218,11 +218,12 @@ a:not(.btn):hover {
 
 /* Legacy type */
 .label {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   color: var(--muted-foreground);
 }
 
@@ -339,7 +340,7 @@ a:not(.btn):hover {
 }
 
 /* ---------- Page titles ---------- */
-/* Two-tier hero title: bold display line + green serif italic line under it.
+/* Two-tier hero title: bold display line + green smaller display line under it.
  * Markup: <h1 class="display-title"><span class="display-title__main">…</span>
  *         <span class="display-title__accent">…</span></h1> */
 .display-title {
@@ -359,12 +360,12 @@ a:not(.btn):hover {
 }
 .display-title__accent {
   color: var(--primary);
-  font-family: var(--font-serif);
-  font-size: 0.8em;
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: -0.055em;
-  line-height: 1.08;
+  font-family: var(--font-display);
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-transform: uppercase;
 }
 @media (min-width: 640px) {
   .display-title {

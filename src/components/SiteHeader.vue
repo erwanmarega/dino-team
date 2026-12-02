@@ -53,9 +53,9 @@ watch(
           <span class="burger__line"></span>
         </button>
         <p v-if="current" class="pill pill--rubric glass" aria-label="Rubrique actuelle">
-          <span class="label-mono text-primary">{{ current.num }}</span>
+          <span class="label-caps text-primary">{{ current.num }}</span>
           <span class="pill__sep"></span>
-          <span class="label-mono">{{ current.label }}</span>
+          <span class="label-caps">{{ current.label }}</span>
         </p>
       </div>
 
@@ -64,7 +64,7 @@ watch(
       </RouterLink>
 
       <div class="header__right">
-        <RouterLink to="/faq#contact" class="pill pill--contact glass label-mono">Contact</RouterLink>
+        <RouterLink to="/faq#contact" class="pill pill--contact glass label-caps">Contact</RouterLink>
       </div>
     </div>
   </header>

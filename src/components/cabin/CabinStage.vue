@@ -185,7 +185,7 @@ defineExpose({
         @click="emit('select', p.num)"
       >
         <span class="spot__dot" aria-hidden="true">+</span>
-        <span class="spot__pill label-mono" aria-hidden="true">
+        <span class="spot__pill label-caps" aria-hidden="true">
           {{ p.category }}
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M7 17 17 7M8 7h9v9" />

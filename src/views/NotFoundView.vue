@@ -1,7 +1,7 @@
 <template>
   <section class="nf bg-forest-gradient">
     <div class="container nf__inner">
-      <p class="label-mono text-primary">Spécimen introuvable</p>
+      <p class="label-caps text-primary">Spécimen introuvable</p>
       <h1 class="nf__code animate-rise">404</h1>
       <p class="nf__sub font-display">Cette page a disparu</p>
       <p class="text-muted nf__text">

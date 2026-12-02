@@ -6,8 +6,8 @@ import ContactSection from '../components/sections/ContactSection.vue'
 import { clearing } from '../assets/scenes'
 
 const subnav = [
-  { href: '#faq', n: 'I', label: 'Questions fréquentes' },
-  { href: '#reseaux', n: 'II', label: 'Réseaux' },
+  { href: '#faq', label: 'Questions fréquentes' },
+  { href: '#reseaux', label: 'Réseaux' },
 ]
 </script>
 
@@ -15,7 +15,7 @@ const subnav = [
   <div>
     <SceneSection :image="clearing" alt="Clairière dans la jungle" class="hero">
       <div class="container hero__inner">
-        <p class="label-mono text-primary">03 — FAQ &amp; Réseaux · La clairière</p>
+        <p class="label-caps text-primary">03 — FAQ &amp; Réseaux · La clairière</p>
         <h1 class="display-title animate-rise">
           <span class="display-title__main">Là où nos chemins</span>
           <span class="display-title__accent">se croisent</span>
@@ -24,8 +24,8 @@ const subnav = [
           Une question, une idée, envie d'échanger ou de rejoindre l'aventure ? Tu es au bon endroit ! La clairière est un espace ouvert à tous.
         </p>
         <nav class="subnav glass" aria-label="Sections de la page">
-          <a v-for="s in subnav" :key="s.href" :href="s.href" class="label-mono">
-            <span class="text-primary">{{ s.n }}</span> · {{ s.label }}
+          <a v-for="s in subnav" :key="s.href" :href="s.href" class="label-caps">
+            {{ s.label }}
           </a>
         </nav>
       </div>

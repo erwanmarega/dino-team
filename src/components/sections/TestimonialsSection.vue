@@ -87,7 +87,7 @@ function onDialogClick(event) {
     <div class="container fouilles__inner">
       <div class="head">
         <div class="headline">
-          <p v-reveal class="label-mono text-primary">III · Témoignages</p>
+          <p v-reveal class="label-caps text-primary">Témoignages</p>
           <h2 id="temoignages-title" v-lines class="title">
             <span class="title__lead">Leur aventure.</span>
             <span class="title__main">Leurs mots.</span>
@@ -130,7 +130,7 @@ function onDialogClick(event) {
               </svg>
             </span>
           </p>
-          <p v-if="site.googleReviewCount" class="label-mono google__count">
+          <p v-if="site.googleReviewCount" class="label-caps google__count">
             {{ site.googleReviewCount }} avis sur Google
           </p>
           <div class="google__links">
@@ -164,7 +164,7 @@ function onDialogClick(event) {
         </blockquote>
         <figcaption class="who">
           <span class="who__name">{{ featured.nom }}</span>
-          <span class="label-mono who__meta">{{ meta(featured) }}</span>
+          <span class="label-caps who__meta">{{ meta(featured) }}</span>
         </figcaption>
       </figure>
 
@@ -192,7 +192,7 @@ function onDialogClick(event) {
           </button>
           <figcaption class="who who--rule">
             <span class="who__name">{{ t.nom }}</span>
-            <span class="label-mono who__meta">{{ meta(t) }}</span>
+            <span class="label-caps who__meta">{{ meta(t) }}</span>
           </figcaption>
         </figure>
       </div>
@@ -209,7 +209,7 @@ function onDialogClick(event) {
         <div class="review__head">
           <p id="review-title" class="review__meta">
             <span class="who__name">{{ opened.nom }}</span>
-            <span class="label-mono who__meta">{{ meta(opened) }}</span>
+            <span class="label-caps who__meta">{{ meta(opened) }}</span>
           </p>
           <button
             type="button"
@@ -279,10 +279,11 @@ function onDialogClick(event) {
   text-transform: none;
 }
 .title__lead {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.625rem;
-  font-style: italic;
-  font-weight: 300;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   line-height: 1.1;
   color: var(--primary);
 }
@@ -402,11 +403,11 @@ function onDialogClick(event) {
 .featured__quote {
   max-width: 62rem;
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: 1.875rem;
-  font-weight: 300;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 .who {

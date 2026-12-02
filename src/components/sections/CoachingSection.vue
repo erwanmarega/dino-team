@@ -12,7 +12,7 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
     <div class="container">
       <div class="coaching__head">
         <div class="coaching__headline">
-          <p v-reveal class="label-mono text-primary">II · Accompagnement</p>
+          <p v-reveal class="label-caps text-primary">Accompagnement</p>
           <h2 id="coaching-title" v-lines class="coaching__title">
             <span class="coaching__title-lead">À chacun</span>
             <span class="coaching__title-main">sa façon d'évoluer</span>
@@ -28,11 +28,11 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
 
       <div class="formulas" role="table" aria-label="Formules d'entraînement">
         <div class="formula formulas__head" role="row">
-          <span class="label-mono text-muted" role="columnheader">N°</span>
-          <span class="label-mono text-muted" role="columnheader">Formule</span>
-          <span class="label-mono text-muted" role="columnheader">Format</span>
-          <span class="label-mono text-muted" role="columnheader">Zone</span>
-          <span class="label-mono text-muted" role="columnheader">Tarif</span>
+          <span class="label-caps text-muted" role="columnheader">N°</span>
+          <span class="label-caps text-muted" role="columnheader">Formule</span>
+          <span class="label-caps text-muted" role="columnheader">Format</span>
+          <span class="label-caps text-muted" role="columnheader">Zone</span>
+          <span class="label-caps text-muted" role="columnheader">Tarif</span>
         </div>
 
         <div
@@ -47,8 +47,8 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
           <span class="formula__num" role="cell">{{ fiche.num }}</span>
           <div class="formula__main" role="cell">
             <div class="formula__meta">
-              <span class="label-mono formula__kind">{{ fiche.kind }}</span>
-              <span v-if="fiche.upcoming" class="formula__badge label-mono">{{
+              <span class="label-caps formula__kind">{{ fiche.kind }}</span>
+              <span v-if="fiche.upcoming" class="formula__badge label-caps">{{
                 fiche.banner
               }}</span>
             </div>
@@ -64,17 +64,17 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
             >
           </div>
           <div class="formula__cell" role="cell">
-            <span class="formula__label label-mono">Format</span>
+            <span class="formula__label label-caps">Format</span>
             {{ fiche.format }}
           </div>
           <div class="formula__cell" role="cell">
-            <span class="formula__label label-mono">{{
+            <span class="formula__label label-caps">{{
               fiche.zoneLabel || "Zone"
             }}</span>
             {{ fiche.zone }}
           </div>
           <div class="formula__cell formula__price" role="cell">
-            <span class="formula__label label-mono">Tarif</span>
+            <span class="formula__label label-caps">Tarif</span>
             <span :class="{ formula__none: !fiche.price }">{{
               fiche.price || "—"
             }}</span>
@@ -101,7 +101,7 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
                   }}<sup v-if="o.note" class="text-primary">*</sup></span
                 >
                 <span class="more__leader" aria-hidden="true"></span>
-                <span class="label-mono text-primary more__tag">{{
+                <span class="label-caps text-primary more__tag">{{
                   o.tag
                 }}</span>
               </dt>
@@ -120,7 +120,7 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
           <BookingLink class="btn btn--leaf btn--xl"
             >Réserver mon bilan gratuit</BookingLink
           >
-          <p class="label-mono text-muted">Sans engagement · 30 min</p>
+          <p class="label-caps text-muted">Sans engagement · 30 min</p>
         </div>
       </div>
     </div>
@@ -144,12 +144,17 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
   white-space: nowrap;
 }
 .more__title {
-  font-family: var(--font-serif);
-  font-weight: 300;
+  font-family: var(--font-sans);
+  font-weight: 400;
   text-transform: none;
 }
 .more__title em {
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primary);
 }
 
 /* Header: kicker, two-tier title (small serif italic over large light sans),
@@ -171,10 +176,11 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
   text-transform: none;
 }
 .coaching__title-lead {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 2.75rem;
-  font-style: italic;
-  font-weight: 300;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   line-height: 1.1;
   color: var(--primary);
 }

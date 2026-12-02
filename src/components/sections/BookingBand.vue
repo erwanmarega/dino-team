@@ -23,7 +23,7 @@ const bilan = [
       </div>
 
       <div v-reveal="{ variant: 'right', delay: 150 }" class="closing__panel">
-        <p class="label-mono text-primary">Le bilan</p>
+        <p class="label-caps text-primary">Le bilan</p>
         <dl v-reveal-stagger="{ step: 110, start: 400 }" class="closing__facts">
           <div v-for="[term, value] in bilan" :key="term" class="closing__fact">
             <dt>{{ term }}</dt>
@@ -57,7 +57,7 @@ const bilan = [
   align-items: start;
 }
 
-/* Left: two-tier title (light sans over serif italic) and pitch */
+/* Left: two-tier title (light sans over green display) and pitch */
 .closing__title {
   display: flex;
   flex-direction: column;

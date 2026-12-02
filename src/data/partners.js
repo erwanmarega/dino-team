@@ -7,6 +7,7 @@
  * simply not displayed.
  * Fields displayed on the card: name, job, specialty, category, location, photo, one social
  * (instagram preferred, else the first non-empty one), email, phone, and url (shown as "Site").
+ * Set `pendingLinks: true` to show dimmed placeholder links while contacts are missing.
  * Set `gold: true` to frame a highlighted partner with a gold border.
  * To add a photo: drop the file in src/assets/partners/, then at the top of this file:
  *   import enzoPhoto from '../assets/partners/enzo.jpg'
@@ -163,28 +164,32 @@ export const partners = [
   },
   {
     num: '002',
-    name: '[Prénom Nom]',
-    job: 'Kinésithérapeute',
-    specialty: '[Spécialité]',
-    category: 'sante',
-    location: '[Ville]',
+    name: 'Kylian Nuovo',
+    job: 'Monteur vidéo',
+    specialty: 'Montage vidéo, motion design',
+    category: 'image',
+    location: 'Seine-et-Marne (77)',
     photo: null,
     url: '',
     socials: { instagram: '' },
     email: '',
     phone: '',
+    gold: true,
+    pendingLinks: true,
   },
   {
     num: '003',
-    name: '[Prénom Nom]',
-    job: 'Artisan plaquiste',
-    specialty: '[Spécialité]',
-    category: 'batiment',
-    location: '[Ville]',
+    name: 'Erwan Marega',
+    job: 'Développeur web',
+    specialty: '',
+    category: 'informatique',
+    location: 'Paris',
     photo: null,
     url: '',
     socials: { instagram: '' },
     email: '',
     phone: '',
+    gold: true,
+    pendingLinks: true,
   },
 ]

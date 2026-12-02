@@ -17,9 +17,9 @@ const creds = [
   { term: "Secteur", value: "77, 92, 94" },
 ];
 const subnav = [
-  { href: "#top", n: "I", label: "Présentation" },
-  { href: "#fiches", n: "II", label: "Accompagnement" },
-  { href: "#temoignages", n: "III", label: "Témoignages" },
+  { href: "#top", label: "Présentation" },
+  { href: "#fiches", label: "Accompagnement" },
+  { href: "#temoignages", label: "Témoignages" },
 ];
 // Goal badges; `icon` selects the inline SVG (dumbbell | heart | jaw)
 const goals = [
@@ -39,9 +39,20 @@ const goals = [
   >
     <div class="container hero__grid">
       <div class="hero__copy">
-        <p class="hero-in label-mono text-primary" style="--i: 0">
-          00 — Coaching sportif · Entrée dans l'univers DinoTeam
-        </p>
+        <div class="hero-in hero__intro" style="--i: 0">
+          <span class="hero__avatar" aria-hidden="true">
+            <img
+              :src="coachPhoto"
+              alt=""
+              width="64"
+              height="64"
+              loading="eager"
+            />
+          </span>
+          <p class="label-caps text-primary">
+            00 — Coaching sportif · Entrée dans l'univers DinoTeam
+          </p>
+        </div>
         <h1 class="hero-in display-title hero__title" style="--i: 1">
           <span class="display-title__main">Chaque évolution</span>
           <span class="display-title__accent">est unique</span>
@@ -75,7 +86,7 @@ const goals = [
           />
         </svg>
         <ul class="hero-in goals" style="--i: 4" aria-label="Objectifs">
-          <li v-for="g in goals" :key="g.key" class="glass goal hover-lift label-mono">
+          <li v-for="g in goals" :key="g.key" class="glass goal hover-lift label-caps">
             <svg
               class="goal__icon"
               viewBox="0 0 24 24"
@@ -115,11 +126,11 @@ const goals = [
               >Réserver mon bilan gratuit</BookingLink
             >
           </div>
-          <p class="label-mono text-muted">Sans engagement · 30 min</p>
+          <p class="label-caps text-muted">Sans engagement · 30 min</p>
         </div>
         <dl class="hero-in hero__creds" style="--i: 6">
           <div v-for="c in creds" :key="c.term" class="glass cred hover-lift">
-            <dt class="label-mono text-primary">{{ c.term }}</dt>
+            <dt class="label-caps text-primary">{{ c.term }}</dt>
             <dd>{{ c.value }}</dd>
           </div>
         </dl>
@@ -138,7 +149,7 @@ const goals = [
           />
         </div>
         <figcaption class="specimen glass shadow-card">
-          <div class="specimen__head label-mono">
+          <div class="specimen__head label-caps">
             <span class="text-primary">Spécimen 001</span
             ><span class="text-muted">DT-0001</span>
           </div>
@@ -154,8 +165,8 @@ const goals = [
     </div>
 
     <nav class="subnav glass" aria-label="Sections du coaching">
-      <a v-for="s in subnav" :key="s.href" :href="s.href" class="label-mono">
-        <span class="text-primary">{{ s.n }}</span> · {{ s.label }}
+      <a v-for="s in subnav" :key="s.href" :href="s.href" class="label-caps">
+        {{ s.label }}
       </a>
     </nav>
   </SceneSection>
@@ -176,6 +187,35 @@ const goals = [
 .hero__copy {
   width: 100%;
   max-width: 42rem;
+}
+.hero__intro {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+/* Small round portrait, only where the big photo is stacked below the copy */
+.hero__avatar {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--primary);
+  border-radius: 50%;
+}
+/* The source is a full-body shot: zoom in on the face */
+.hero__avatar img {
+  position: absolute;
+  top: -94%;
+  left: -112%;
+  width: 430%;
+  max-width: none;
+  height: auto;
+}
+@media (min-width: 1024px) {
+  .hero__avatar {
+    display: none;
+  }
 }
 .hero__title {
   max-width: 11ch;

@@ -1,22 +1,24 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { legal } from '../data/legal'
+import { hasPlaceholders, legal, legalUpdated } from '../data/legal'
 
 const route = useRoute()
 const sections = computed(() => legal[route.name] || [])
 const heading = computed(() => String(route.meta.title || '').split(' – ')[0])
+// The "to complete" notice only shows while this page still has a [placeholder]
+const incomplete = computed(() => hasPlaceholders(sections.value))
 </script>
 
 <template>
   <section class="legal bg-forest-gradient">
     <div class="container legal__inner">
-      <p class="label-mono text-primary">Informations légales</p>
+      <p class="label-caps text-primary">Informations légales</p>
       <h1 class="legal__title">{{ heading }}</h1>
-      <p class="legal__notice placeholder-zone">
+      <p v-if="incomplete" class="legal__notice placeholder-zone">
         Modèle à compléter et à faire valider avant mise en ligne.
       </p>
-      <p class="legal__date text-muted">Dernière mise à jour : [DATE]</p>
+      <p class="legal__date text-muted">Dernière mise à jour : {{ legalUpdated }}</p>
 
       <div class="legal__body card">
         <section v-for="s in sections" :key="s.heading" class="legal__block">

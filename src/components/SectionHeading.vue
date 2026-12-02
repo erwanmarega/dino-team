@@ -8,7 +8,7 @@ defineProps({
 
 <template>
   <div class="heading">
-    <p v-if="kicker" class="label-mono text-primary">{{ kicker }}</p>
+    <p v-if="kicker" class="label-caps text-primary">{{ kicker }}</p>
     <h2 class="heading__title"><slot name="title">{{ title }}</slot></h2>
     <div v-if="$slots.default" class="heading__text text-muted"><slot /></div>
   </div>

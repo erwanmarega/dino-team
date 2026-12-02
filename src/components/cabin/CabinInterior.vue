@@ -235,7 +235,7 @@ onBeforeUnmount(() => {
     <div class="cabin__shade" aria-hidden="true"></div>
 
     <header class="cabin__head rise" style="--d: 350ms">
-      <p class="label-mono text-primary">01 — Boutique / Intérieur</p>
+      <p class="label-caps text-primary">01 — Boutique / Intérieur</p>
       <h2 id="cabin-title" class="cabin__title">Dans la cabane</h2>
       <p class="cabin__lede">Choisis un article pour découvrir sa fiche.</p>
     </header>
@@ -265,7 +265,7 @@ onBeforeUnmount(() => {
     </Transition>
 
     <Transition name="hint">
-      <p v-if="hint" class="cabin__hint label-mono" aria-hidden="true">
+      <p v-if="hint" class="cabin__hint label-caps" aria-hidden="true">
         <span class="cabin__hint-arrow">←</span>
         Glisse pour explorer
         <span class="cabin__hint-arrow cabin__hint-arrow--end">→</span>

@@ -123,13 +123,13 @@ const currentCategory = computed(
       <div class="container">
         <div class="directory__top">
           <div v-reveal class="directory__head">
-            <p class="label-mono text-primary">Les partenaires</p>
+            <p class="label-caps text-primary">Les partenaires</p>
             <h2 class="directory__title">Explorer par <em>métier</em></h2>
           </div>
 
           <div v-reveal="{ variant: 'up', delay: 120 }" class="toolbar" role="search">
             <div class="field field--search">
-              <label for="partner-search" class="field__label label-mono"
+              <label for="partner-search" class="field__label label-caps"
                 >Rechercher</label
               >
               <input
@@ -143,7 +143,7 @@ const currentCategory = computed(
               />
             </div>
             <div class="field field--select">
-              <label for="partner-category" class="field__label label-mono"
+              <label for="partner-category" class="field__label label-caps"
                 >Filtres</label
               >
               <div class="field__control">
@@ -178,7 +178,7 @@ const currentCategory = computed(
           {{ currentCategory.examples }}
         </p>
 
-        <p class="label-mono text-muted count" aria-live="polite">
+        <p class="label-caps text-muted count" aria-live="polite">
           {{ visible.length }} partenaire{{ visible.length > 1 ? "s" : "" }}
         </p>
 
@@ -206,7 +206,7 @@ const currentCategory = computed(
         <!-- Join band: closes the directory -->
         <div v-reveal="{ variant: 'up' }" class="join">
           <div class="join__head">
-            <span class="label-mono text-primary">Rejoindre le réseau</span>
+            <span class="label-caps text-primary">Rejoindre le réseau</span>
             <h3 class="join__title">Et si c'était toi ?</h3>
           </div>
           <div class="join__body">
@@ -353,19 +353,23 @@ const currentCategory = computed(
   flex-direction: column;
   gap: 2.5rem;
 }
-/* Editorial heading: light serif with a green italic word */
+/* Editorial heading: light sans with a green display word */
 .directory__title {
   margin-top: 0.75rem;
-  font-family: var(--font-serif);
-  font-size: clamp(3rem, 9vw, 5.5rem);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-family: var(--font-sans);
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   text-transform: none;
 }
 .directory__title em {
   color: var(--primary);
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 /* Search + category filter: labelled fields with an underline only */
@@ -471,11 +475,12 @@ const currentCategory = computed(
   gap: 0.625rem;
 }
 .join__title {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: clamp(2.5rem, 7vw, 3.5rem);
-  font-style: italic;
-  font-weight: 300;
+  font-weight: 800;
+  letter-spacing: 0.03em;
   line-height: 1;
+  text-transform: uppercase;
   text-transform: none;
 }
 .join__body {

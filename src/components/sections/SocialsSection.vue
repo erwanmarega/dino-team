@@ -17,7 +17,7 @@ const phoneHref = computed(() => `tel:${site.phone.replace(/\s+/g, '')}`)
 
 <template>
   <section id="reseaux" class="soc">
-    <p class="label-mono text-muted"><span class="text-primary">II</span> · Réseaux</p>
+    <p class="label-caps text-muted">Réseaux</p>
     <p class="soc__intro text-muted">
       La jungle ne s'arrête pas ici ! Retrouve-nous sur nos différents réseaux pour apprendre, découvrir, partager ou tout simplement échanger avec nous !
     </p>
@@ -70,14 +70,14 @@ const phoneHref = computed(() => `tel:${site.phone.replace(/\s+/g, '')}`)
           <rect x="3" y="5" width="18" height="14" rx="2" />
           <path d="m3 7 9 6 9-6" />
         </svg>
-        <a v-if="site.email" :href="`mailto:${site.email}`" class="soc__chip label-mono">{{ site.email }}</a>
+        <a v-if="site.email" :href="`mailto:${site.email}`" class="soc__chip label-caps">{{ site.email }}</a>
         <span v-else>[EMAIL]</span>
       </li>
       <li>
         <svg class="soc__lico" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
         </svg>
-        <a v-if="site.phone" :href="phoneHref" class="soc__chip label-mono">{{ site.phone }}</a>
+        <a v-if="site.phone" :href="phoneHref" class="soc__chip label-caps">{{ site.phone }}</a>
         <span v-else>[TÉLÉPHONE]</span>
       </li>
     </ul>

@@ -35,6 +35,9 @@ const metaLine = computed(() =>
   [props.categoryLabel, props.partner.location].filter(Boolean).join(' — '),
 )
 
+// Partners still waiting for their contacts show dimmed, non-clickable labels
+const pending = computed(() => (props.partner.pendingLinks ? ['Instagram', 'E-mail', 'Téléphone'] : []))
+
 const hasLinks = computed(
   () => Boolean(social.value || props.partner.email || props.partner.phone || props.partner.url),
 )
@@ -50,23 +53,28 @@ const hasLinks = computed(
         :alt="`${partner.name}, ${partner.job}`"
         loading="lazy"
       />
-      <span v-else class="spec__placeholder label-mono">Photo à venir</span>
+      <span v-else class="spec__placeholder label-caps">Photo à venir</span>
     </div>
 
     <div class="spec__body">
       <div class="spec__id">
         <h3 class="spec__name">{{ partner.name }}</h3>
-        <span class="spec__num label-mono">{{ partner.num }}</span>
+        <span class="spec__num label-caps">{{ partner.num }}</span>
       </div>
 
       <p v-if="jobLine" class="spec__job">
-        <span class="spec__job-label label-mono">Métier</span>
+        <span class="spec__job-label label-caps">Métier</span>
         <span class="text-primary">{{ jobLine }}</span>
       </p>
 
       <p v-if="metaLine" class="spec__meta">{{ metaLine }}</p>
 
-      <ul v-if="hasLinks" class="spec__links">
+      <ul v-if="pending.length" class="spec__links">
+        <li v-for="label in pending" :key="label">
+          <span class="spec__pending">{{ label }}<span class="spec__sr"> (bientôt)</span></span>
+        </li>
+      </ul>
+      <ul v-else-if="hasLinks" class="spec__links">
         <li v-if="social">
           <a :href="social.href" target="_blank" rel="noopener">{{ social.label }}</a>
         </li>
@@ -126,11 +134,11 @@ const hasLinks = computed(
 }
 .spec__name {
   min-width: 0;
-  font-family: var(--font-serif);
-  font-size: 2rem;
-  font-weight: 300;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-transform: none;
 }
 .spec__num {
@@ -170,6 +178,22 @@ const hasLinks = computed(
   overflow-wrap: anywhere;
   transition: color 0.2s;
 }
+.spec__pending {
+  display: inline-block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  text-decoration: underline dashed;
+  text-underline-offset: 0.3em;
+}
+.spec__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 .spec__links a:hover {
   color: var(--primary);
 }
@@ -200,7 +224,7 @@ const hasLinks = computed(
     gap: 0.5rem;
   }
   .spec__name {
-    font-size: 1.625rem;
+    font-size: 1.5rem;
   }
 }
 /* Highlighted partner (people who helped build the brand): gold photo frame and number */
