@@ -46,7 +46,7 @@ const legal = [
       </div>
 
       <div>
-        <h2 class="footer__title label-mono text-primary">Contact</h2>
+        <h2 class="footer__title label-caps text-primary">Contact</h2>
         <ul class="footer__list footer__list--contact">
           <li v-if="site.email">
             <a :href="`mailto:${site.email}`" class="footer__link footer__contact">
@@ -66,7 +66,7 @@ const legal = [
             </a>
           </li>
         </ul>
-        <h2 class="footer__title footer__title--socials label-mono text-primary">
+        <h2 class="footer__title footer__title--socials label-caps text-primary">
           Retrouve-nous sur les réseaux
         </h2>
         <ul class="footer__socials">
@@ -94,7 +94,7 @@ const legal = [
       </div>
 
       <nav aria-label="Informations légales">
-        <h2 class="footer__title label-mono text-primary">Légal</h2>
+        <h2 class="footer__title label-caps text-primary">Légal</h2>
         <ul class="footer__list">
           <li v-for="l in legal" :key="l.to">
             <RouterLink :to="l.to" class="footer__link">{{ l.label }}</RouterLink>
@@ -106,7 +106,7 @@ const legal = [
     <div class="footer__bottom">
       <div class="footer__bottom-inner">
         <span>© {{ year }} DinoTeam — Tous droits réservés</span>
-        <span class="label-mono">Évoluer fait partie de notre ADN — Roarrrr</span>
+        <span class="label-caps">Évoluer fait partie de notre ADN — Roarrrr</span>
       </div>
     </div>
   </footer>
@@ -148,8 +148,8 @@ const legal = [
 }
 .footer__title {
   margin: 0;
-  font-family: var(--font-mono);
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-weight: 600;
   line-height: 1.55;
 }
 .footer__list {

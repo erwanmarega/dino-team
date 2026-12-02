@@ -23,7 +23,7 @@ const shopLink = computed(() => props.product.url || site.shopUrl)
 
 <template>
   <aside class="panel" :class="`panel--${side}`" aria-label="Fiche produit">
-    <button type="button" class="panel__back label-mono" aria-label="Fermer la fiche" @click="emit('close')">
+    <button type="button" class="panel__back label-caps" aria-label="Fermer la fiche" @click="emit('close')">
       <span aria-hidden="true">←</span> Retour
     </button>
 
@@ -46,20 +46,20 @@ const shopLink = computed(() => props.product.url || site.shopUrl)
           />
         </div>
       </div>
-      <p v-if="!product.photo" class="panel__soon label-mono text-muted">Photo officielle à venir</p>
+      <p v-if="!product.photo" class="panel__soon label-caps text-muted">Photo officielle à venir</p>
     </div>
 
     <div class="panel__body">
-      <p class="label-mono text-primary">{{ product.category }}</p>
+      <p class="label-caps text-primary">{{ product.category }}</p>
       <h3 v-if="product.name" class="panel__name">{{ product.name }}</h3>
-      <h3 v-else class="panel__name"><span class="tag label-mono">Nom du produit à compléter</span></h3>
+      <h3 v-else class="panel__name"><span class="tag label-caps">Nom du produit à compléter</span></h3>
 
       <p v-if="product.price" class="panel__price">{{ product.price }} €</p>
-      <p v-else class="panel__price"><span class="tag label-mono">Prix à compléter</span></p>
+      <p v-else class="panel__price"><span class="tag label-caps">Prix à compléter</span></p>
 
       <p v-if="product.description" class="panel__desc">{{ product.description }}</p>
       <div v-else class="panel__desc">
-        <p class="label-mono text-muted">Description du produit — à compléter</p>
+        <p class="label-caps text-muted">Description du produit — à compléter</p>
         <span class="skeleton-line"></span>
         <span class="skeleton-line skeleton-line--short"></span>
       </div>

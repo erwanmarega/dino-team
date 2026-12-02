@@ -143,7 +143,7 @@ const parts = computed(() => {
 
     <div class="core"></div>
     <div class="label">
-      <p class="label-mono text-primary">
+      <p class="label-caps text-primary">
         {{ back ? (transition.to === '00' ? 'Retour au départ' : 'Retour') : 'Direction' }} ·
         {{ parts.num }}
       </p>

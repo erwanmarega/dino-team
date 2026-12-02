@@ -35,7 +35,7 @@ const productCategories = computed(() => [
     >
       <div class="container hero__inner">
         <div class="hero__content animate-rise">
-          <p class="label-mono text-primary">01 — Boutique</p>
+          <p class="label-caps text-primary">01 — Boutique</p>
           <h1 class="display-title">
             <span class="display-title__main">La collection</span>
             <span class="display-title__accent">DinoTeam</span>
@@ -67,7 +67,7 @@ const productCategories = computed(() => [
         <div class="collection__head">
           <SectionHeading kicker="Aperçu" title="Vêtements &amp; accessoires" />
           <ul class="pills" aria-label="Catégories">
-            <li v-for="c in productCategories" :key="c" class="pill label-mono">
+            <li v-for="c in productCategories" :key="c" class="pill label-caps">
               {{ c }}
             </li>
           </ul>
@@ -90,7 +90,7 @@ const productCategories = computed(() => [
                 :alt="item.name || item.category"
                 loading="lazy"
               />
-              <span v-else class="item__placeholder label-mono">
+              <span v-else class="item__placeholder label-caps">
                 <svg
                   viewBox="0 0 24 24"
                   width="28"
@@ -110,10 +110,10 @@ const productCategories = computed(() => [
               </span>
             </div>
             <div class="item__meta">
-              <p class="label-mono text-muted">{{ item.category }}</p>
+              <p class="label-caps text-muted">{{ item.category }}</p>
               <span class="item__price">{{ item.price || "—" }} €</span>
             </div>
-            <h3 class="item__name label-mono">
+            <h3 class="item__name label-caps">
               {{ item.name || "Nom du produit" }}
             </h3>
           </article>
@@ -137,7 +137,7 @@ const productCategories = computed(() => [
             Accéder à la boutique
             <span class="sr-only">(nouvel onglet)</span>
           </a>
-          <span v-else class="hatching label-mono" role="status">
+          <span v-else class="hatching label-caps" role="status">
             <span class="hatching__dot" aria-hidden="true"></span>
             Éclosion en cours
             <span class="sr-only">: la boutique en ligne arrive bientôt.</span>

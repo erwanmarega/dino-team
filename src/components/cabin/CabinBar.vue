@@ -57,7 +57,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateFade))
       <li v-for="p in products" :key="p.num">
         <button
           type="button"
-          class="chip label-mono"
+          class="chip label-caps"
           :class="{ 'is-active': selectedNum === p.num }"
           :data-num="p.num"
           :aria-pressed="selectedNum === p.num"

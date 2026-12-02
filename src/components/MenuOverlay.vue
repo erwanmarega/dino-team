@@ -109,7 +109,7 @@ onBeforeUnmount(release)
             <path d="M5 5l14 14M19 5L5 19" />
           </svg>
         </button>
-        <span class="label-mono text-muted">Menu · DinoTeam</span>
+        <span class="label-caps text-muted">Menu · DinoTeam</span>
       </div>
 
       <nav class="menu__nav" aria-label="Navigation principale">
@@ -126,11 +126,11 @@ onBeforeUnmount(release)
               class="menu__link is-locked"
               @mouseenter="hover = r.num"
             >
-              <span class="menu__num label-mono">{{ r.num }}</span>
+              <span class="menu__num label-caps">{{ r.num }}</span>
               <span class="menu__text">
                 <span class="menu__label-row">
                   <span class="menu__label">{{ r.label }}</span>
-                  <span class="menu__soon label-mono">
+                  <span class="menu__soon label-caps">
                     <span class="menu__soon-dot" aria-hidden="true"></span>Éclosion en cours
                   </span>
                 </span>
@@ -147,7 +147,7 @@ onBeforeUnmount(release)
               @mouseenter="hover = r.num"
               @focus="hover = r.num"
             >
-              <span class="menu__num label-mono">{{ r.num }}</span>
+              <span class="menu__num label-caps">{{ r.num }}</span>
               <span class="menu__text">
                 <span class="menu__label">{{ r.label }}</span>
                 <span class="menu__blurb">{{ blurbs[r.num] }}</span>

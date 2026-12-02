@@ -11,7 +11,7 @@ const toggle = (i) => {
 
 <template>
   <section id="faq" class="faq">
-    <p class="label-mono text-muted"><span class="text-primary">I</span> · Questions fréquentes</p>
+    <p class="label-caps text-muted">Questions fréquentes</p>
     <ul class="faq__list">
       <li v-for="(q, i) in questions" :key="q.q" class="qa">
         <h2 class="qa__h">
@@ -24,9 +24,9 @@ const toggle = (i) => {
             @click="toggle(i)"
           >
             <span class="qa__text">
-              <span class="label-mono text-primary qa__num">{{ String(i + 1).padStart(2, '0') }}</span>
+              <span class="label-caps text-primary qa__num">{{ String(i + 1).padStart(2, '0') }}</span>
               <span class="qa__main">
-                <span class="label-mono text-primary qa__theme">{{ q.theme }}</span>
+                <span class="label-caps text-primary qa__theme">{{ q.theme }}</span>
                 <span>{{ q.q }}</span>
               </span>
             </span>

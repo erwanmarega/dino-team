@@ -16,7 +16,7 @@ const instagram = site.socials.instagramDinoteam || site.socials.instagram
   >
     <div class="container hatch__inner">
       <div class="hatch__card glass animate-rise">
-        <p class="label-mono text-primary">01 — Boutique</p>
+        <p class="label-caps text-primary">01 — Boutique</p>
 
         <!-- Cracked egg that wobbles, as if about to hatch -->
         <svg

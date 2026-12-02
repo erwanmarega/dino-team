@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { questions } from '../src/data/faq'
 import { categories, partners } from '../src/data/partners'
+import { hasPlaceholders, legal, legalUpdated } from '../src/data/legal'
 
 describe('faq', () => {
   it('has a theme, a question and answer blocks for every entry', () => {
@@ -53,5 +54,19 @@ describe('partners', () => {
   it('has unique partner numbers', () => {
     const nums = partners.map((p) => p.num)
     expect(new Set(nums).size).toBe(nums.length)
+  })
+})
+
+describe('legal', () => {
+  it('flags bracketed placeholders only', () => {
+    expect(hasPlaceholders([{ heading: 'a', paragraphs: ['Assureur : [ASSUREUR].'] }])).toBe(true)
+    expect(hasPlaceholders([{ heading: 'a', paragraphs: ['Rien à compléter.'] }])).toBe(false)
+  })
+
+  it('has filled publisher details and an update date', () => {
+    const text = legal['mentions-legales'].flatMap((s) => s.paragraphs).join(' ')
+    expect(text).toContain('107 708 968 00014')
+    expect(text).not.toMatch(/\[SIRET\]|\[ADRESSE\]/)
+    expect(legalUpdated).toBeTruthy()
   })
 })
