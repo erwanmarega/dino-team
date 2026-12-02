@@ -58,6 +58,15 @@ Most content changes only touch `src/config/site.js` or a file in `src/data/`. V
 | `CONTACT_TO_EMAIL`   | Inbox that receives the messages                             |
 | `CONTACT_FROM_EMAIL` | Sender; needs a domain verified in Resend to reach any inbox |
 
+### Rate limiting
+
+`api/rateLimit.js` limits `POST /api/contact`; over a limit the answer is `429` `rate_limited` with a `Retry-After` header.
+
+- Per client: 5 JSON requests per 15 minutes, invalid ones included. Clients are identified by Railway's `x-real-ip` header (socket address as fallback); IPv6 addresses are grouped by /64.
+- All clients: 50 e-mail send attempts per 24 hours, to protect the Resend quota. Sends refused by Resend are not counted.
+
+Counters are kept in memory: they reset on restart or redeploy, and are not shared between instances.
+
 ## Security headers
 
 `server.js` (`SECURITY_HEADERS`) sets a strict Content Security Policy: everything is self-hosted (fonts, images, scripts) and the only network call is `/api/contact`. Embedding a third-party widget (Calendly inline, Google Maps, analytics...) requires adding its domains to the CSP.

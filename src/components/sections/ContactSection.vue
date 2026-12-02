@@ -44,7 +44,7 @@ const submit = async () => {
       startedAt.value = Date.now()
       status.value = 'success'
     } else {
-      errorKind.value = ['invalid', 'retry'].includes(data.error) ? data.error : 'failed'
+      errorKind.value = ['invalid', 'retry', 'rate_limited'].includes(data.error) ? data.error : 'failed'
       // A stale or too-fast submission: restart the timer so a retry passes.
       if (data.error === 'retry') startedAt.value = Date.now() - 60000
       status.value = 'error'
@@ -138,7 +138,8 @@ const submit = async () => {
         Vérifie les champs : un nom, un e-mail valide et ton message.
       </p>
       <p v-else-if="status === 'error'" class="contact__msg contact__msg--error" role="alert">
-        L'envoi a échoué. Écris directement à
+        {{ errorKind === 'rate_limited' ? "Trop d'envois pour le moment. Réessaie plus tard ou écris" : "L'envoi a échoué. Écris" }}
+        directement à
         <template v-if="site.email"><a :href="`mailto:${site.email}`">{{ site.email }}</a></template>
         <template v-else>l'adresse indiquée sur le site</template>
         ou sur Instagram.

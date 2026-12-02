@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import handler from '../api/contact.js'
+import { createContactHandler } from '../api/contact.js'
 
 function makeRes() {
   const res = {
@@ -45,10 +45,12 @@ async function run(reqOptions) {
   return res
 }
 
+let handler
 let fetchMock
 let errorSpy
 
 beforeEach(() => {
+  handler = createContactHandler()
   fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) })
   vi.stubGlobal('fetch', fetchMock)
   vi.stubEnv('RESEND_API_KEY', 'test-key')

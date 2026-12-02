@@ -1,4 +1,5 @@
 // Contact form handler (mounted by server.js): sends the message by e-mail via Resend.
+import { clientKey, createRateLimiter } from './rateLimit.js'
 
 const MAX_BODY_BYTES = 10 * 1024
 const MIN_FILL_MS = 3000
@@ -13,6 +14,11 @@ const CONTROL_RE = /[\u0000-\u001f\u007f\u2028\u2029]/
 function send(res, status, payload) {
   res.setHeader('Cache-Control', 'no-store')
   res.status(status).json(payload)
+}
+
+function sendRateLimited(res, retryAfter) {
+  res.setHeader('Retry-After', String(retryAfter))
+  return send(res, 429, { ok: false, error: 'rate_limited' })
 }
 
 // Returns the parsed body object, or an error code string.
@@ -105,46 +111,62 @@ async function sendEmail({ name, email, message }) {
         // ignore unreadable error body
       }
       console.error(`Resend error: status=${response.status} ${errorName}`.trim())
-      return false
+      return 'rejected'
     }
-    return true
+    return 'sent'
   } catch (err) {
     console.error(`Resend request failed: ${err?.name ?? 'Error'}`)
-    return false
+    // Timeout or network error: the e-mail may have left anyway.
+    return 'unknown'
   } finally {
     clearTimeout(timer)
   }
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST')
-    return send(res, 405, { ok: false, error: 'method_not_allowed' })
+export function createContactHandler({ limiter = createRateLimiter() } = {}) {
+  return async function handler(req, res) {
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'POST')
+      return send(res, 405, { ok: false, error: 'method_not_allowed' })
+    }
+
+    const contentType = String(req.headers['content-type'] || '')
+    if (!contentType.toLowerCase().startsWith('application/json')) {
+      return send(res, 415, { ok: false, error: 'unsupported_media_type' })
+    }
+
+    // After the Content-Type check, so that another site cannot use up a visitor's quota
+    // with preflight-free requests. Invalid and spam JSON requests still count.
+    const clientWait = limiter.hitClient(clientKey(req))
+    if (clientWait) return sendRateLimited(res, clientWait)
+
+    const body = readBody(req)
+    if (body === 'payload_too_large') return send(res, 413, { ok: false, error: body })
+    if (body === 'invalid') return send(res, 400, { ok: false, error: 'invalid', fields: [] })
+
+    const { values, invalid } = validate(body)
+    if (invalid.length) return send(res, 400, { ok: false, error: 'invalid', fields: invalid })
+
+    // Bots get a fake success and nothing is sent.
+    if (isHoneypot(body)) return send(res, 200, { ok: true })
+    if (hasBadTiming(body)) return send(res, 429, { ok: false, error: 'retry' })
+
+    if (!process.env.RESEND_API_KEY || !process.env.CONTACT_TO_EMAIL) {
+      console.error('Contact form not configured: RESEND_API_KEY or CONTACT_TO_EMAIL missing')
+      // Generic error: don't reveal the setup state to visitors.
+      return send(res, 502, { ok: false, error: 'send_failed' })
+    }
+
+    // Backstop for all clients: only actual send attempts count.
+    const globalWait = limiter.hitGlobal()
+    if (globalWait) return sendRateLimited(res, globalWait)
+
+    const result = await sendEmail(values)
+    // Resend refused it, so nothing was sent: give the global slot back.
+    if (result === 'rejected') limiter.releaseGlobal()
+    if (result !== 'sent') return send(res, 502, { ok: false, error: 'send_failed' })
+    return send(res, 200, { ok: true })
   }
-
-  const contentType = String(req.headers['content-type'] || '')
-  if (!contentType.toLowerCase().startsWith('application/json')) {
-    return send(res, 415, { ok: false, error: 'unsupported_media_type' })
-  }
-
-  const body = readBody(req)
-  if (body === 'payload_too_large') return send(res, 413, { ok: false, error: body })
-  if (body === 'invalid') return send(res, 400, { ok: false, error: 'invalid', fields: [] })
-
-  const { values, invalid } = validate(body)
-  if (invalid.length) return send(res, 400, { ok: false, error: 'invalid', fields: invalid })
-
-  // Bots get a fake success and nothing is sent.
-  if (isHoneypot(body)) return send(res, 200, { ok: true })
-  if (hasBadTiming(body)) return send(res, 429, { ok: false, error: 'retry' })
-
-  if (!process.env.RESEND_API_KEY || !process.env.CONTACT_TO_EMAIL) {
-    console.error('Contact form not configured: RESEND_API_KEY or CONTACT_TO_EMAIL missing')
-    // Generic error: don't reveal the setup state to visitors.
-    return send(res, 502, { ok: false, error: 'send_failed' })
-  }
-
-  const sent = await sendEmail(values)
-  if (!sent) return send(res, 502, { ok: false, error: 'send_failed' })
-  return send(res, 200, { ok: true })
 }
+
+export default createContactHandler()
