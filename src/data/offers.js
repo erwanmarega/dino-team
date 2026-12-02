@@ -17,7 +17,7 @@ export const fiches = [
     format: 'Solo ou duo',
     zone,
     price: 'dès 40 €',
-    perk: '50 % de crédit d’impôt',
+    perk: '50 % de crédit d’impôt à domicile',
   },
   {
     num: '02',
