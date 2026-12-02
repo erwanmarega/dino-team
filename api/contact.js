@@ -1,4 +1,4 @@
-// Vercel serverless function: sends the contact form by e-mail via Resend.
+// Contact form handler (mounted by server.js): sends the message by e-mail via Resend.
 
 const MAX_BODY_BYTES = 10 * 1024
 const MIN_FILL_MS = 3000

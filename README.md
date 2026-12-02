@@ -2,15 +2,22 @@
 
 Website for DinoTeam, a personal sports coaching business (Seine-et-Marne, 77): coaching offers, clothing collection, partner network, FAQ and contact.
 
-Built with Vue 3 (`<script setup>`), Vue Router and Vite. Deployed on Vercel, with one serverless function for the contact form.
+Built with Vue 3 (`<script setup>`), Vue Router and Vite. Deployed on Railway as a small dependency-free Node server (`server.js`) that serves `dist/`, applies the SPA fallback and the security headers, and mounts `/api/contact`.
 
 ## Getting started
 
-Requires Node.js 20+.
+Requires Node.js 22.12+.
 
 ```bash
 npm install
-npm run dev        # dev server (the /api function is not served, use `vercel dev` for it)
+npm run dev        # dev server (the /api/contact endpoint is not served)
+```
+
+To test the full app locally (including the contact form), build and start the production server with your env variables loaded:
+
+```bash
+npm run build
+node --env-file=.env server.js
 ```
 
 | Command              | What it does                         |
@@ -18,6 +25,7 @@ npm run dev        # dev server (the /api function is not served, use `vercel de
 | `npm run dev`        | Start the Vite dev server            |
 | `npm run build`      | Production build into `dist/`        |
 | `npm run preview`    | Serve the production build locally   |
+| `npm start`          | Run the production server (`server.js`) |
 | `npm run lint`       | ESLint (JS + Vue)                    |
 | `npm test`           | Run the Vitest suite once            |
 | `npm run test:watch` | Vitest in watch mode                 |
@@ -25,8 +33,10 @@ npm run dev        # dev server (the /api function is not served, use `vercel de
 ## Project structure
 
 ```
-api/contact.js         Vercel function: contact form -> e-mail via Resend
-tests/                 Vitest suites (kept out of api/, where every file becomes a Vercel function)
+server.js              Production server: static files, SPA fallback, security headers, /api/contact
+api/contact.js         Contact form handler -> e-mail via Resend
+tests/                 Vitest suites
+railway.json           Railway build and deploy settings
 src/config/site.js     Central settings: coach name, booking/shop URLs, socials, Google reviews, rubrics
 src/data/              Editable content: offers, FAQ, testimonials, partners, products, legal pages
 src/views/             One view per route (Coaching, Boutique, Collaborations, FAQ, legal, 404)
@@ -34,14 +44,13 @@ src/components/        Header, menu, footer, page transition and page sections
 src/composables/       Page meta tags and the route transition state
 src/directives/        v-reveal (scroll-in animations)
 src/style.css          Design tokens and global styles
-vercel.json            SPA rewrite and security headers
 ```
 
 Most content changes only touch `src/config/site.js` or a file in `src/data/`. Values in `[BRACKETS]` are placeholders waiting for the client's content.
 
 ## Contact form
 
-`api/contact.js` validates the request (size, fields, honeypot, fill time) and sends the message with [Resend](https://resend.com). Copy `.env.example` and set the variables in the Vercel project:
+`api/contact.js` validates the request (size, fields, honeypot, fill time) and sends the message with [Resend](https://resend.com). Copy `.env.example` and set the variables in the Railway service's Variables tab:
 
 | Variable             | Purpose                                                      |
 | -------------------- | ------------------------------------------------------------ |
@@ -51,4 +60,11 @@ Most content changes only touch `src/config/site.js` or a file in `src/data/`. V
 
 ## Security headers
 
-`vercel.json` sets a strict Content Security Policy: everything is self-hosted (fonts, images, scripts) and the only network call is `/api/contact`. Embedding a third-party widget (Calendly inline, Google Maps, analytics...) requires adding its domains to the CSP.
+`server.js` (`SECURITY_HEADERS`) sets a strict Content Security Policy: everything is self-hosted (fonts, images, scripts) and the only network call is `/api/contact`. Embedding a third-party widget (Calendly inline, Google Maps, analytics...) requires adding its domains to the CSP.
+
+## Deployment (Railway)
+
+1. Create a Railway project and deploy from the GitHub repository.
+2. Set `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` in the service's Variables tab.
+3. Railpack runs `npm ci`, `npm run build` and `npm start`. The settings live in `railway.json` (healthcheck on `/`).
+4. Attach the custom domain in Settings → Networking.
