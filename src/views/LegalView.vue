@@ -8,6 +8,19 @@ const sections = computed(() => legal[route.name] || [])
 const heading = computed(() => String(route.meta.title || '').split(' – ')[0])
 // The "to complete" notice only shows while this page still has a [placeholder]
 const incomplete = computed(() => hasPlaceholders(sections.value))
+
+// Splits a paragraph into text and link parts, following the section's `links` map
+const parts = (text, links = {}) => {
+  let result = [{ text }]
+  for (const [word, href] of Object.entries(links)) {
+    result = result.flatMap((part) => {
+      if (part.href || !part.text.includes(word)) return [part]
+      const [before, ...after] = part.text.split(word)
+      return [{ text: before }, { text: word, href }, { text: after.join(word) }]
+    })
+  }
+  return result
+}
 </script>
 
 <template>
@@ -23,7 +36,19 @@ const incomplete = computed(() => hasPlaceholders(sections.value))
       <div class="legal__body card">
         <section v-for="s in sections" :key="s.heading" class="legal__block">
           <h2 class="legal__h2 font-display">{{ s.heading }}</h2>
-          <p v-for="(p, i) in s.paragraphs" :key="i">{{ p }}</p>
+          <p v-for="(p, i) in s.paragraphs" :key="i">
+            <template v-for="(part, j) in parts(p, s.links)" :key="j">
+              <a
+                v-if="part.href"
+                :href="part.href"
+                target="_blank"
+                rel="noopener"
+                class="legal__link"
+                >{{ part.text }}</a
+              >
+              <template v-else>{{ part.text }}</template>
+            </template>
+          </p>
         </section>
       </div>
     </div>
@@ -31,6 +56,11 @@ const incomplete = computed(() => hasPlaceholders(sections.value))
 </template>
 
 <style scoped>
+.legal__link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .legal {
   padding: 8rem 0 6rem;
 }

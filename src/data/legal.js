@@ -1,4 +1,4 @@
-// Legal pages, keyed by route name. Each page is a list of { heading, paragraphs[] }.
+// Legal pages, keyed by route name. Each page is a list of { heading, paragraphs[], links? }.
 // Source: the coach's service contract and GDPR consent form (December 2026).
 // Bracketed values are still missing: the page shows a "to complete" notice while any remain.
 
@@ -43,7 +43,9 @@ export const legal = {
     },
     {
       heading: 'Crédits',
-      paragraphs: ['Conception et développement : [NOM / AGENCE]. Photographies : [CRÉDITS PHOTO].'],
+      paragraphs: ['Conception et développement : Erwan Marega (ewmdev.com). Photographies : [CRÉDITS PHOTO].'],
+      // Words of the paragraphs above that render as external links
+      links: { 'ewmdev.com': 'https://ewmdev.com' },
     },
   ],
   cgv: [
@@ -112,7 +114,7 @@ export const legal = {
       paragraphs: [
         "Le Client déclare être apte à la pratique d'une activité physique. Il s'engage à informer le Coach de toute contre-indication médicale et à communiquer de manière sincère toute information sur son état de santé, ses traitements et ses habitudes de vie pouvant avoir un impact sur la pratique. Il lui appartient de consulter un professionnel de santé avant toute reprise d'activité physique ; le coaching ne remplace pas un suivi médical.",
         "La pratique sportive comporte des risques inhérents à l'effort. Le Coach ne peut être tenu responsable qu'en cas de faute prouvée dans l'exécution de la prestation, et non des dommages résultant d'une mauvaise exécution des consignes, d'une négligence du Client ou survenus en dehors des séances.",
-        'Le Coach est couvert par une assurance responsabilité civile professionnelle [ASSUREUR, contrat n° …]. Il est recommandé au Client de disposer d’une assurance individuelle couvrant la pratique sportive.',
+        'Le Coach est couvert par une assurance responsabilité civile professionnelle souscrite auprès de Cardif IARD (référence n° 197000029608M 30/31). Il est recommandé au Client de disposer d’une assurance individuelle couvrant la pratique sportive.',
       ],
     },
     {
