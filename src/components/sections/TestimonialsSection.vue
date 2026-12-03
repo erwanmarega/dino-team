@@ -1,26 +1,23 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { site } from "../../config/site";
+import { useSwipeTrack } from "../../composables/useSwipeTrack";
 import { testimonials } from "../../data/testimonials";
 
-// Layout: one featured quote (large serif) + two reviews in columns. The full
+// Layout: the three most recent reviews side by side, equal weight. The full
 // list lives on Google (links in the header). Entries without `published` go
 // last; the sort is stable.
-const FEATURED_MAX_CHARS = 280;
-const SECONDARY_COUNT = 2;
+const REVIEW_COUNT = 3;
 
-const sorted = testimonials
+const reviews = testimonials
   .filter((t) => !t.draft)
-  .sort((a, b) => (b.published || "").localeCompare(a.published || ""));
+  .sort((a, b) => (b.published || "").localeCompare(a.published || ""))
+  .slice(0, REVIEW_COUNT);
 
-// Featured = the most recent review short enough to be read in full as a pull quote
-const featured =
-  sorted.find((t) => t.citation.length <= FEATURED_MAX_CHARS) || sorted[0];
-const secondary = sorted
-  .filter((t) => t !== featured)
-  .slice(0, SECONDARY_COUNT);
+// Below 1024px the columns become a swipe carousel with dot navigation
+const { track, active, onScroll, goTo } = useSwipeTrack(() => reviews.length);
 
-// Secondary reviews are clamped; the "Lire la suite" button shows only when the
+// Reviews are clamped; the "Lire la suite" button shows only when the
 // clamp actually hides text, which depends on the column width, so it is measured.
 const quoteEls = ref([]);
 const clamped = ref([]);
@@ -152,32 +149,35 @@ function onDialogClick(event) {
         </div>
       </div>
 
-      <figure
-        v-if="featured"
-        v-reveal="{ variant: 'blur' }"
-        class="featured"
-      >
-        <blockquote class="featured__quote">
-          <span class="text-primary" aria-hidden="true">«</span>
-          {{ featured.citation }}
-          <span class="text-primary" aria-hidden="true">»</span>
-        </blockquote>
-        <figcaption class="who">
-          <span class="who__name">{{ featured.nom }}</span>
-          <span class="label-caps who__meta">{{ meta(featured) }}</span>
-        </figcaption>
-      </figure>
-
+      <div v-if="reviews.length" class="carousel">
       <div
-        v-if="secondary.length"
+        ref="track"
         v-reveal-stagger="{ step: 160 }"
         class="columns"
+        tabindex="0"
+        aria-label="Avis clients"
+        @scroll.passive="onScroll"
       >
-        <figure
-          v-for="(t, i) in secondary"
-          :key="t.num"
-          class="review-col"
-        >
+        <figure v-for="(t, i) in reviews" :key="t.num" class="review-col">
+          <span
+            v-if="t.rating"
+            class="stars"
+            role="img"
+            :aria-label="`Note : ${t.rating} sur 5`"
+          >
+            <svg
+              v-for="n in 5"
+              :key="n"
+              class="stars__icon"
+              :class="{ 'stars__icon--on': n <= t.rating }"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"
+              />
+            </svg>
+          </span>
           <blockquote class="review-col__quote">
             <p :ref="(el) => (quoteEls[i] = el)">« {{ t.citation }} »</p>
           </blockquote>
@@ -195,6 +195,20 @@ function onDialogClick(event) {
             <span class="label-caps who__meta">{{ meta(t) }}</span>
           </figcaption>
         </figure>
+      </div>
+      <div v-if="reviews.length > 1" class="dots">
+        <button
+          v-for="(t, i) in reviews"
+          :key="t.num"
+          type="button"
+          class="dots__btn"
+          :aria-label="`Avis ${i + 1} sur ${reviews.length}`"
+          :aria-current="i === active ? 'true' : undefined"
+          @click="goTo(i)"
+        >
+          <span class="dots__dot" :class="{ 'dots__dot--on': i === active }" />
+        </button>
+      </div>
       </div>
     </div>
 
@@ -250,14 +264,14 @@ function onDialogClick(event) {
 <style scoped>
 .fouilles {
   position: relative;
-  padding: 6rem 0;
+  padding: 3.5rem 0;
   overflow: hidden;
   scroll-margin-top: 4rem;
 }
 .fouilles__inner {
   display: flex;
   flex-direction: column;
-  gap: 3.5rem;
+  gap: 2.25rem;
 }
 
 /* Header: title block + Google rating block */
@@ -266,7 +280,7 @@ function onDialogClick(event) {
   gap: 2rem;
   align-items: end;
 }
-/* Same title treatment as "À chacun sa façon d'évoluer" (CoachingSection) */
+/* Two-line title, both lines at the same size (client request) */
 .headline {
   display: flex;
   flex-direction: column;
@@ -280,7 +294,7 @@ function onDialogClick(event) {
 }
 .title__lead {
   font-family: var(--font-display);
-  font-size: 1.625rem;
+  font-size: 2.5rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -289,7 +303,7 @@ function onDialogClick(event) {
 }
 .title__main {
   font-family: var(--font-sans);
-  font-size: 2.625rem;
+  font-size: 2.5rem;
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -301,19 +315,15 @@ function onDialogClick(event) {
   color: color-mix(in oklab, var(--foreground) 85%, var(--background));
 }
 @media (min-width: 481px) {
-  .title__lead {
-    font-size: 2rem;
-  }
+  .title__lead,
   .title__main {
-    font-size: 3.75rem;
+    font-size: 3.5rem;
   }
 }
 @media (min-width: 901px) {
-  .title__lead {
-    font-size: 2.75rem;
-  }
+  .title__lead,
   .title__main {
-    font-size: 6rem;
+    font-size: 4.5rem;
   }
 }
 .google {
@@ -391,25 +401,6 @@ function onDialogClick(event) {
   }
 }
 
-/* Featured pull quote */
-.featured {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  margin: 0;
-  padding: 2.5rem 0;
-  border-block: 1px solid var(--border);
-}
-.featured__quote {
-  max-width: 62rem;
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 1.5rem;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
 .who {
   display: flex;
   flex-wrap: wrap;
@@ -429,16 +420,59 @@ function onDialogClick(event) {
   color: var(--muted-foreground);
 }
 
-/* Two reviews in columns */
+/* Three reviews side by side */
 .columns {
-  display: grid;
-  gap: 2.5rem;
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.columns::-webkit-scrollbar {
+  display: none;
+}
+.columns > .review-col {
+  flex: 0 0 85%;
+  scroll-snap-align: start;
+}
+.dots {
+  display: flex;
+  justify-content: center;
+}
+.dots__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.dots__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 30%, transparent);
+  transition:
+    width 0.25s ease,
+    background 0.25s ease;
+}
+.dots__dot--on {
+  width: 1.5rem;
+  background: var(--primary);
 }
 .review-col {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
   margin: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--card) 60%, transparent);
 }
 .review-col__quote {
   margin: 0;
@@ -451,8 +485,8 @@ function onDialogClick(event) {
   white-space: pre-line;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  line-clamp: 5;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
   overflow: hidden;
 }
 .more {
@@ -474,12 +508,12 @@ function onDialogClick(event) {
   color: var(--foreground);
 }
 
-@media (min-width: 768px) {
-  .featured {
-    padding: 3.5rem 0;
+@media (min-width: 640px) {
+  .fouilles {
+    padding: 6rem 0;
   }
-  .featured__quote {
-    font-size: 2.5rem;
+  .fouilles__inner {
+    gap: 3.5rem;
   }
 }
 @media (min-width: 1024px) {
@@ -488,11 +522,16 @@ function onDialogClick(event) {
     gap: 4rem;
   }
   .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    overflow: visible;
   }
-  .featured__quote {
-    font-size: 2.875rem;
+  .columns > .review-col {
+    flex: none;
+  }
+  .dots {
+    display: none;
   }
 }
 

@@ -11,10 +11,11 @@ const fullName = [site.coachFirstName, site.coachLastName]
   .filter(Boolean)
   .join(" ");
 
+// Credential pills; `icon` selects the inline SVG (cap | people | pin)
 const creds = [
-  { term: "Diplôme", value: "Licence STAPS – EM" },
-  { term: "Public", value: "de 18 à 99+ ans" },
-  { term: "Secteur", value: "77, 92, 94" },
+  { term: "Diplôme", value: "Licence STAPS – EM", icon: "cap" },
+  { term: "Public", value: "de 18 à 99+ ans", icon: "people" },
+  { term: "Secteur", value: "77, 92, 94", icon: "pin" },
 ];
 const subnav = [
   { href: "#top", label: "Présentation" },
@@ -130,6 +131,31 @@ const goals = [
         </div>
         <dl class="hero-in hero__creds" style="--i: 6">
           <div v-for="c in creds" :key="c.term" class="glass cred hover-lift">
+            <svg
+              class="cred__icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <template v-if="c.icon === 'cap'">
+                <path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5z" />
+                <path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5" />
+                <path d="M22 9.5V14" />
+              </template>
+              <template v-else-if="c.icon === 'people'">
+                <circle cx="9" cy="8" r="3.5" />
+                <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+                <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7" />
+              </template>
+              <template v-else>
+                <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+                <circle cx="12" cy="9.5" r="2.5" />
+              </template>
+            </svg>
             <dt class="label-caps text-primary">{{ c.term }}</dt>
             <dd>{{ c.value }}</dd>
           </div>
@@ -336,22 +362,31 @@ const goals = [
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+/* Credentials: rounded pills echoing the goal badges above */
 .hero__creds {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 2rem 0 0;
+  margin: 1.5rem 0 0;
 }
 .cred {
-  display: grid;
-  gap: 0.3rem;
-  min-width: 8.5rem;
-  padding: 0.25rem 0.875rem 0.25rem 0;
-  border-right: 1px solid color-mix(in oklab, var(--foreground) 25%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.5625rem 0.875rem 0.5625rem 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--primary) 35%, transparent);
+  border-radius: 999px;
+  background: oklch(0.13 0.008 155 / 0.48);
   font-size: 0.8125rem;
 }
-.cred:last-child {
-  border-right: 0;
+.cred__icon {
+  flex: none;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  color: var(--primary);
+}
+.cred dt {
+  letter-spacing: 0.06em;
 }
 .cred dd {
   margin: 0;
@@ -525,11 +560,12 @@ const goals = [
     grid-column: 1 / -1;
   }
   .hero__creds {
-    margin-top: 1.5rem;
-    gap: 0.875rem;
+    margin-top: 1.25rem;
+    gap: 0.5rem;
   }
   .cred {
-    min-width: 7.5rem;
+    padding: 0.5rem 0.875rem 0.5rem 0.75rem;
+    font-size: 0.8125rem;
   }
   .hero__cta {
     align-items: flex-start;

@@ -5,22 +5,22 @@ import SpecimenCard from "../components/SpecimenCard.vue";
 import { river as riverImg } from "../assets/scenes";
 import { categories, partners } from "../data/partners";
 
-const criteria = [
+const values = [
   {
-    title: "Un suivi adapté",
-    text: "Des conseils alignés sur votre niveau et vos objectifs.",
+    title: "Professionnalisme & Qualité",
+    text: "Le travail bien fait n'est pas une option.",
   },
   {
-    title: "Des expertises complémentaires",
-    text: "Des professionnels de confiance autour de votre pratique.",
+    title: "Passion",
+    text: "Exercer son métier par amour, avec l'envie de partager et de transmettre.",
   },
   {
-    title: "Une progression durable",
-    text: "Avancer à votre rythme, avec des repères concrets.",
+    title: "Authenticité",
+    text: "Des professionnels vrais, animés par des convictions sincères.",
   },
   {
-    title: "Une relation humaine",
-    text: "Un accompagnement fondé sur l'écoute et la confiance.",
+    title: "Exigence",
+    text: "Ne jamais cesser d'apprendre, de chercher à faire mieux et d'évoluer.",
   },
 ];
 
@@ -90,9 +90,10 @@ const currentCategory = computed(
             <span class="display-title__accent">DinoTeam</span>
           </h1>
           <p class="hero__lede">
-            Le coaching ne s'arrête pas à la séance. Je m'entoure de
-            professionnels aux expertises complémentaires pour vous orienter et
-            vous accompagner au mieux, selon vos objectifs.
+            Bienvenue au campement DinoTeam ! Un réseau de professionnels issus
+            de différents univers, réunis par leur passion, leur savoir-faire et
+            leurs valeurs communes. Découvre celles et ceux qui participent à
+            cette aventure !
           </p>
           <div class="hero__actions">
             <a href="#partenaires" class="btn btn--leaf btn--xl"
@@ -104,13 +105,13 @@ const currentCategory = computed(
           </div>
         </div>
 
-        <!-- Values panel: one card, a header row, then a responsive grid -->
+        <!-- Values: title, then one framed box per value (4 on a row on desktop) -->
         <section class="adn" aria-labelledby="adn-title">
           <h2 id="adn-title" class="adn__title text-primary">
-            Un accompagnement complet
+            L'ADN du campement
           </h2>
           <ul v-reveal-stagger="{ step: 90, variant: 'up' }" class="adn__list">
-            <li v-for="c in criteria" :key="c.title" class="adn__item">
+            <li v-for="c in values" :key="c.title" class="adn__item">
               <span class="adn__name">{{ c.title }}</span>
               <span class="adn__text">{{ c.text }}</span>
             </li>
@@ -296,18 +297,15 @@ const currentCategory = computed(
   margin-top: 1.75rem;
 }
 
+/* Values: a title, then one separate framed box per value */
 .adn {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   margin-top: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: oklch(0.13 0.008 155 / 0.78);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 .adn__title {
   margin: 0;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--border);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -317,6 +315,7 @@ const currentCategory = computed(
 .adn__list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -326,13 +325,22 @@ const currentCategory = computed(
   flex-direction: column;
   gap: 0.5rem;
   padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: oklch(0.13 0.008 155 / 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.3s;
 }
-.adn__item + .adn__item {
-  border-top: 1px solid var(--border);
+@media (hover: hover) {
+  .adn__item:hover {
+    border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  }
 }
 .adn__name {
   font-size: 1.0625rem;
   font-weight: 600;
+  color: var(--primary);
 }
 .adn__text {
   font-size: 0.9375rem;
@@ -508,13 +516,6 @@ const currentCategory = computed(
   .adn__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .adn__item:nth-child(2) {
-    border-top: 0;
-    border-left: 1px solid var(--border);
-  }
-  .adn__item:nth-child(4) {
-    border-left: 1px solid var(--border);
-  }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 3rem;
@@ -528,34 +529,18 @@ const currentCategory = computed(
   }
 }
 @media (min-width: 1024px) {
+  /* Single column: the values panel sits under the text, its 4 items on one row */
   .hero__inner {
-    grid-template-columns: minmax(0, 1.15fr) minmax(20rem, 0.85fr);
     align-content: center;
-    align-items: end;
-    column-gap: clamp(3rem, 7vw, 7rem);
-    row-gap: 2rem;
+    row-gap: 3rem;
     padding-top: 7rem;
     padding-bottom: 4rem;
   }
   .hero__content {
     max-width: 44rem;
   }
-  .adn {
-    align-self: end;
-  }
   .adn__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .adn__item + .adn__item {
-    border-top: 1px solid var(--border);
-    border-left: 0;
-  }
-  .adn__item:nth-child(2) {
-    border-top: 0;
-    border-left: 1px solid var(--border);
-  }
-  .adn__item:nth-child(4) {
-    border-left: 1px solid var(--border);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .directory__top {
     flex-direction: row;

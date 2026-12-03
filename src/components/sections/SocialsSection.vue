@@ -64,21 +64,42 @@ const phoneHref = computed(() => `tel:${site.phone.replace(/\s+/g, '')}`)
       </li>
     </ul>
 
-    <ul class="soc__lines card">
+    <!-- Direct contact: e-mail and phone side by side as rounded pills -->
+    <ul class="soc__lines">
       <li>
-        <svg class="soc__lico" viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <path d="m3 7 9 6 9-6" />
-        </svg>
-        <a v-if="site.email" :href="`mailto:${site.email}`" class="soc__chip label-caps">{{ site.email }}</a>
-        <span v-else>[EMAIL]</span>
+        <component
+          :is="site.email ? 'a' : 'span'"
+          :href="site.email ? `mailto:${site.email}` : undefined"
+          class="soc__chip"
+        >
+          <span class="soc__chip-icon">
+            <svg class="soc__lico" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3 7 9 6 9-6" />
+            </svg>
+          </span>
+          <span class="soc__chip-text">
+            <span class="label-caps soc__chip-label">E-mail</span>
+            {{ site.email || '[EMAIL]' }}
+          </span>
+        </component>
       </li>
       <li>
-        <svg class="soc__lico" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
-        </svg>
-        <a v-if="site.phone" :href="phoneHref" class="soc__chip label-caps">{{ site.phone }}</a>
-        <span v-else>[TÉLÉPHONE]</span>
+        <component
+          :is="site.phone ? 'a' : 'span'"
+          :href="site.phone ? phoneHref : undefined"
+          class="soc__chip"
+        >
+          <span class="soc__chip-icon">
+            <svg class="soc__lico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
+            </svg>
+          </span>
+          <span class="soc__chip-text">
+            <span class="label-caps soc__chip-label">Téléphone</span>
+            {{ site.phone || '[TÉLÉPHONE]' }}
+          </span>
+        </component>
       </li>
     </ul>
   </section>
@@ -86,6 +107,8 @@ const phoneHref = computed(() => `tel:${site.phone.replace(/\s+/g, '')}`)
 
 <style scoped>
 .soc {
+  /* Clear the fixed 4rem header when reached via #reseaux */
+  scroll-margin-top: 6rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -159,38 +182,58 @@ a.soc__link:focus-visible .soc__icon {
 .soc__lines {
   list-style: none;
   margin: 0;
-  padding: 1rem;
+  padding: 0;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
+/* Side by side when both fit on one line, otherwise stacked */
 .soc__lines li {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* Rounded contact pill: icon in a circle, small label over the value */
+.soc__chip {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  height: 100%;
   min-width: 0;
-}
-/* Green dashed tag, same family as the review chips */
-.soc__chip {
-  min-width: 0;
-  padding: 0.4rem 0.75rem;
-  border: 1px dashed color-mix(in oklab, var(--primary) 50%, transparent);
-  border-radius: 2px;
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--primary) 5%, transparent) 0 10px,
-    transparent 10px 20px
-  );
-  color: var(--primary);
-  font-size: 0.8rem;
-  overflow-wrap: anywhere;
+  padding: 0.625rem 1.25rem 0.625rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 500;
   transition:
     border-color 0.2s,
     background-color 0.2s;
 }
-.soc__chip:hover {
+a.soc__chip:hover {
   border-color: var(--primary);
-  background-color: color-mix(in oklab, var(--primary) 10%, transparent);
+  background-color: color-mix(in oklab, var(--primary) 8%, var(--card));
+}
+.soc__chip-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid color-mix(in oklab, var(--primary) 40%, transparent);
+  border-radius: 50%;
+}
+.soc__chip-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.soc__chip-label {
+  font-size: 0.6875rem;
+  color: var(--muted-foreground);
 }
 .soc__lico {
   width: 1.25rem;

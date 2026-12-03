@@ -1,10 +1,26 @@
 <script setup>
-import { computed } from "vue";
-import BookingLink from "../BookingLink.vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { fiches, options } from "../../data/offers";
+import { useSwipeTrack } from "../../composables/useSwipeTrack";
 
 // Footnotes shown after the options list, marked by a "*" on their option
 const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
+
+// Formulas carousel (mobile only, the CSS turns the list into a plain grid on desktop)
+const { track, active, onScroll, goTo } = useSwipeTrack(() => fiches.length);
+
+// Options: accordion on mobile, always expanded on desktop
+const isDesktop = ref(true);
+const openIndex = ref(-1);
+let mql;
+const syncDesktop = () => (isDesktop.value = mql.matches);
+onMounted(() => {
+  mql = window.matchMedia("(min-width: 900px)");
+  syncDesktop();
+  mql.addEventListener("change", syncDesktop);
+});
+onBeforeUnmount(() => mql?.removeEventListener("change", syncDesktop));
+const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
 </script>
 
 <template>
@@ -26,31 +42,30 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
         </p>
       </div>
 
-      <div class="formulas" role="table" aria-label="Formules d'entraînement">
-        <div class="formula formulas__head" role="row">
-          <span class="label-caps text-muted" role="columnheader">N°</span>
-          <span class="label-caps text-muted" role="columnheader">Formule</span>
-          <span class="label-caps text-muted" role="columnheader">Format</span>
-          <span class="label-caps text-muted" role="columnheader">Zone</span>
-          <span class="label-caps text-muted" role="columnheader">Tarif</span>
-        </div>
-
-        <div
-          v-for="(fiche, i) in fiches"
-          :id="`fiche-${fiche.num}`"
-          :key="fiche.num"
-          v-reveal="i * 80"
-          class="formula"
-          :class="{ 'formula--upcoming': fiche.upcoming }"
-          role="row"
+      <div class="formulas">
+        <ul
+          ref="track"
+          class="formulas__list"
+          tabindex="0"
+          aria-label="Formules d'entraînement, faire défiler horizontalement"
+          @scroll.passive="onScroll"
         >
-          <span class="formula__num" role="cell">{{ fiche.num }}</span>
-          <div class="formula__main" role="cell">
-            <div class="formula__meta">
-              <span class="label-caps formula__kind">{{ fiche.kind }}</span>
-              <span v-if="fiche.upcoming" class="formula__badge label-caps">{{
-                fiche.banner
-              }}</span>
+          <li
+            v-for="(fiche, i) in fiches"
+            :id="`fiche-${fiche.num}`"
+            :key="fiche.num"
+            v-reveal="i * 80"
+            class="formula"
+            :class="{ 'formula--upcoming': fiche.upcoming }"
+          >
+            <div class="formula__top">
+              <span class="formula__num">{{ fiche.num }}</span>
+              <div class="formula__meta">
+                <span class="label-caps formula__kind">{{ fiche.kind }}</span>
+                <span v-if="fiche.upcoming" class="formula__badge label-caps">{{
+                  fiche.banner
+                }}</span>
+              </div>
             </div>
             <h3 class="formula__title">
               {{ fiche.title }}
@@ -62,26 +77,58 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
             <span v-if="fiche.upcoming" class="sr-only"
               >Offre à venir, pas encore disponible.</span
             >
-          </div>
-          <div class="formula__cell" role="cell">
-            <span class="formula__label label-caps">Format</span>
-            {{ fiche.format }}
-          </div>
-          <div class="formula__cell" role="cell">
-            <span class="formula__label label-caps">{{
-              fiche.zoneLabel || "Zone"
-            }}</span>
-            {{ fiche.zone }}
-          </div>
-          <div class="formula__cell formula__price" role="cell">
-            <span class="formula__label label-caps">Tarif</span>
-            <span :class="{ formula__none: !fiche.price }">{{
-              fiche.price || "—"
-            }}</span>
-            <span v-if="fiche.perk" class="formula__perk">{{
-              fiche.perk
-            }}</span>
-          </div>
+            <dl class="formula__specs">
+              <div class="formula__spec">
+                <dt class="formula__label label-caps">Format</dt>
+                <dd>
+                  {{ fiche.format }}
+                  <span v-if="fiche.formatNote" class="formula__perk formula__note">{{
+                    fiche.formatNote
+                  }}</span>
+                </dd>
+              </div>
+              <div class="formula__spec">
+                <dt class="formula__label label-caps">
+                  {{ fiche.zoneLabel || "Zone" }}
+                </dt>
+                <dd>
+                  <ul v-if="Array.isArray(fiche.zone)" class="formula__zones">
+                    <li v-for="z in fiche.zone" :key="z.code">
+                      <span class="formula__zone-code">{{ z.code }}</span>
+                      <span class="formula__zone-name">{{ z.name }}</span>
+                    </li>
+                  </ul>
+                  <template v-else>{{ fiche.zone }}</template>
+                </dd>
+              </div>
+              <div class="formula__spec formula__price">
+                <dt class="formula__label label-caps">Tarif</dt>
+                <dd>
+                  <span :class="{ formula__none: !fiche.price }">{{
+                    fiche.price || "—"
+                  }}</span>
+                  <span v-if="fiche.perk" class="formula__perk">{{
+                    fiche.perk
+                  }}</span>
+                </dd>
+              </div>
+            </dl>
+          </li>
+        </ul>
+        <div class="formulas__dots" role="group" aria-label="Choisir une formule">
+          <button
+            v-for="(fiche, i) in fiches"
+            :key="fiche.num"
+            type="button"
+            class="formulas__dot"
+            :class="{ 'is-active': active === i }"
+            :aria-label="`Formule ${fiche.num}`"
+            :aria-current="active === i ? 'true' : undefined"
+            @click="goTo(i)"
+          ></button>
+          <span class="label-caps text-muted formulas__count" aria-hidden="true"
+            >{{ fiches[active]?.num }} / {{ String(fiches.length).padStart(2, "0") }}</span
+          >
         </div>
       </div>
 
@@ -89,39 +136,35 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
         <h2 v-reveal class="more__title">
           Au-delà de <em>l'entraînement</em>
         </h2>
-        <div>
-          <dl
-            v-reveal-stagger="{ step: 110, start: 150 }"
-            class="more__list"
-          >
-            <div v-for="o in options" :key="o.title" class="more__item">
-              <dt class="more__term">
-                <span class="more__name"
-                  >{{ o.title
-                  }}<sup v-if="o.note" class="text-primary">*</sup></span
-                >
-                <span class="more__leader" aria-hidden="true"></span>
-                <span class="label-caps text-primary more__tag">{{
-                  o.tag
-                }}</span>
-              </dt>
-              <dd class="more__text">{{ o.text }}</dd>
-            </div>
-          </dl>
-          <p v-for="note in notes" :key="note" class="more__note">
-            <span class="text-primary">*</span> {{ note }}
-          </p>
-        </div>
-      </div>
-
-      <div v-reveal class="cta">
-        <h3 class="cta__text">Et si ton aventure commençait aujourd'hui ?</h3>
-        <div class="cta__action">
-          <BookingLink class="btn btn--leaf btn--xl"
-            >Réserver mon bilan gratuit</BookingLink
-          >
-          <p class="label-caps text-muted">Sans engagement · 30 min</p>
-        </div>
+        <ul v-reveal-stagger="{ step: 110, start: 150 }" class="more__list">
+          <li v-for="(o, i) in options" :key="o.title" class="more__item">
+            <component
+              :is="isDesktop ? 'div' : 'button'"
+              class="more__term"
+              :type="isDesktop ? undefined : 'button'"
+              :aria-expanded="isDesktop ? undefined : openIndex === i"
+              :aria-controls="isDesktop ? undefined : `more-text-${i}`"
+              @click="isDesktop ? null : toggle(i)"
+            >
+              <span class="more__name"
+                >{{ o.title }}<sup v-if="o.note" class="text-primary">*</sup></span
+              >
+              <span class="more__leader" aria-hidden="true"></span>
+              <span class="label-caps text-primary more__tag">{{ o.tag }}</span>
+              <span class="more__chevron" aria-hidden="true"></span>
+            </component>
+            <p
+              v-show="isDesktop || openIndex === i"
+              :id="`more-text-${i}`"
+              class="more__text"
+            >
+              {{ o.text }}
+            </p>
+          </li>
+        </ul>
+        <p v-for="note in notes" :key="note" class="more__note">
+          <span class="text-primary">*</span> {{ note }}
+        </p>
       </div>
     </div>
   </section>
@@ -131,7 +174,7 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
 .coaching {
   position: relative;
   overflow-x: clip;
-  padding: 6rem 0;
+  padding: 4.5rem 0;
   background: var(--background);
   scroll-margin-top: 4rem;
 }
@@ -198,37 +241,48 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
   color: color-mix(in oklab, var(--foreground) 85%, var(--background));
 }
 
-/* Formulas table */
+/* Formulas: open columns on desktop, swipe carousel on mobile */
 .formulas {
-  margin-top: 5.5rem;
+  margin-top: 3.5rem;
+}
+.formulas__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.formulas__dots {
+  display: none;
 }
 .formula {
-  display: grid;
-  grid-template-columns:
-    4.5rem minmax(0, 2.2fr) minmax(0, 0.8fr) minmax(0, 0.8fr)
-    minmax(0, 0.9fr);
-  gap: 2rem;
-  align-items: start;
-  padding: 2.5rem 0;
-  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0 2.5rem;
+  border-left: 1px solid var(--border);
   scroll-margin-top: 100px;
 }
-/* Hover feedback on the number, an inner element so it never fights the
-   row's own reveal transition */
+.formula:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.formula:last-child {
+  padding-right: 0;
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .formula__num {
     transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .formula:not(.formulas__head):hover .formula__num {
+  .formula:hover .formula__num {
     transform: translateX(6px);
   }
 }
-.formula:last-child {
-  border-bottom: 1px solid var(--border);
-}
-.formulas__head {
-  padding: 0 0 1rem;
-  border-top: 0;
+.formula__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
 }
 .formula__num {
   font-family: var(--font-display);
@@ -236,16 +290,11 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
   line-height: 1;
   color: var(--primary);
 }
-.formula__main {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
 .formula__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem 0.75rem;
 }
 .formula__kind {
   color: var(--muted-foreground);
@@ -257,7 +306,7 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
 }
 .formula__title {
   font-family: var(--font-display);
-  font-size: 2.1rem;
+  font-size: 1.75rem;
   line-height: 1.05;
   font-weight: 700;
   text-transform: uppercase;
@@ -266,31 +315,83 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
   color: var(--muted-foreground);
 }
 .formula__text {
-  max-width: 32.5rem;
   font-size: 1rem;
-  line-height: 1.65;
+  line-height: 1.6;
   color: var(--muted-foreground);
 }
-.formula__cell {
-  font-size: 1rem;
-}
-.formula__label {
-  display: none;
-  margin-bottom: 0.375rem;
-  color: var(--muted-foreground);
-}
-.formula__price {
+.formula__specs {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  margin: auto 0 0;
+  padding-top: 0.5rem;
 }
-.formula__price .formula__label {
-  margin-bottom: 0;
+.formula__spec {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 1rem;
+}
+.formula__spec dd {
+  margin: 0;
+}
+/* Desktop columns: each column spans 6 shared rows (top, title, text, format,
+   zone, price) through subgrid, so the spec rows line up across columns. */
+@media (min-width: 900px) {
+  .formulas__list {
+    row-gap: 0;
+  }
+  .formula {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    gap: 0;
+  }
+  .formula__title {
+    margin-top: 1rem;
+  }
+  .formula__text {
+    margin-top: 1rem;
+    padding-bottom: 1.5rem;
+  }
+  .formula__specs {
+    display: contents;
+  }
+}
+.formula__label {
+  color: var(--muted-foreground);
+}
+.formula__price dd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 .formula__perk {
   font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--primary);
+}
+.formula__note {
+  display: block;
+  margin-top: 0.25rem;
+}
+.formula__zones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.formula__zone-code {
+  margin-right: 0.5rem;
+  font-family: var(--font-display);
+  color: var(--primary);
+}
+.formula__zone-name {
+  font-size: 0.9375rem;
+  color: var(--muted-foreground);
 }
 .formula__none {
   color: var(--muted-foreground);
@@ -300,7 +401,7 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
   color: color-mix(in oklab, var(--primary) 45%, var(--background));
 }
 .formula--upcoming .formula__title,
-.formula--upcoming .formula__cell {
+.formula--upcoming .formula__spec {
   color: color-mix(in oklab, var(--foreground) 80%, var(--background));
 }
 .formula--upcoming .formula__nickname,
@@ -332,39 +433,45 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
 
 /* Beyond training */
 .more {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: 4rem;
-  margin-top: 8.75rem;
+  margin-top: 5rem;
 }
 .more__title {
   font-size: 3.5rem;
   line-height: 1.05;
   letter-spacing: -0.015em;
+  text-align: center;
 }
 .more__list {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 4rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 .more__item {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 2rem 0;
+  gap: 0.5rem;
+  padding: 1.5rem 0;
   border-top: 1px solid var(--border);
-}
-.more__item:first-child {
-  padding-top: 0;
-  border-top: 0;
 }
 .more__term {
   display: flex;
   align-items: baseline;
   gap: 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.more__chevron {
+  display: none;
 }
 .more__name {
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 600;
   min-width: 0;
 }
@@ -382,10 +489,9 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
   font-size: 0.8125rem;
 }
 .more__text {
-  max-width: 37.5rem;
   margin: 0;
   font-size: 1rem;
-  line-height: 1.65;
+  line-height: 1.6;
   color: var(--muted-foreground);
 }
 .more__note {
@@ -397,35 +503,11 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
   color: var(--muted-foreground);
 }
 
-/* CTA */
-.cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2.5rem;
-  margin-top: 8.75rem;
-  padding-top: 3.5rem;
-  border-top: 1px solid var(--primary);
-}
-.cta__text {
-  max-width: 40rem;
-  font-size: 3rem;
-}
-.cta__action {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-@media (max-width: 900px) {
+@media (max-width: 899px) {
   .coaching {
-    padding: 4rem 0;
+    padding: 3.5rem 0;
   }
-  .coaching__head,
-  .more {
-    grid-template-columns: minmax(0, 1fr);
+  .coaching__head {
     gap: 1.75rem;
   }
   .coaching__title-lead {
@@ -435,45 +517,109 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
     font-size: 3.75rem;
   }
   .more__title {
-    font-size: 2.75rem;
+    font-size: 2.5rem;
   }
   .formulas {
-    margin-top: 3rem;
+    margin-top: 2.5rem;
   }
-  .formula {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem 1.25rem;
-    padding: 2rem 0;
+  .formulas__list {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
   }
-  .formula__num,
-  .formula__main {
-    grid-column: 1 / -1;
-  }
-  .formulas__head {
+  .formulas__list::-webkit-scrollbar {
     display: none;
   }
-  .formula__label {
-    display: block;
+  .formula,
+  .formula:first-child,
+  .formula:last-child {
+    flex: 0 0 85%;
+    padding: 0 1.5rem;
+    scroll-snap-align: start;
   }
-  .formula__title {
-    font-size: 1.875rem;
+  .formula:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .formulas__dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .formulas__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+  }
+  .formulas__dot.is-active {
+    background: var(--primary);
+  }
+  .formulas__count {
+    margin-left: 0.75rem;
   }
   .more {
-    margin-top: 5rem;
+    margin-top: 3.5rem;
+  }
+  .more__list {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 1.5rem;
   }
   .more__item {
-    padding: 1.5rem 0;
+    gap: 0;
+    padding: 0;
   }
-  .more__item:first-child {
-    padding-top: 0;
+  .more__term {
+    align-items: center;
+    width: 100%;
+    padding: 1rem 0;
+    cursor: pointer;
   }
-  .cta {
-    margin-top: 5rem;
-    padding-top: 2.5rem;
-    gap: 2rem;
+  .more__chevron {
+    display: block;
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: 0.25rem;
+    border-right: 1.5px solid var(--primary);
+    border-bottom: 1.5px solid var(--primary);
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform 0.25s ease;
   }
-  .cta__text {
-    font-size: 2.25rem;
+  .more__term[aria-expanded="true"] .more__chevron {
+    transform: rotate(-135deg);
+  }
+  .more__text {
+    padding-bottom: 1rem;
+  }
+  /* Accordion row: name over price on the left, chevron centred on the right */
+  .more__term {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    row-gap: 0.375rem;
+  }
+  .more__leader {
+    display: none;
+  }
+  .more__name {
+    grid-column: 1;
+  }
+  .more__tag {
+    grid-column: 1;
+  }
+  .more__chevron {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin-right: 0.25rem;
   }
 }
 @media (max-width: 480px) {
@@ -483,16 +629,13 @@ const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
   .coaching__title-main {
     font-size: 2.625rem;
   }
-  .more__term {
-    flex-wrap: wrap;
-    row-gap: 0.25rem;
-  }
   .more__name {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
-  .cta__action,
-  .cta__action .btn {
-    width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .more__chevron {
+    transition: none;
   }
 }
 </style>
