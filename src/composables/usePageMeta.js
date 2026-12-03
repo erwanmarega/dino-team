@@ -1,3 +1,5 @@
+import { SITE_ORIGIN } from '../config/seo.js'
+
 // Updates document head tags (description, canonical, Open Graph, robots) for a route.
 function setTag(selector, create, attr, value) {
   let el = document.head.querySelector(selector)
@@ -17,7 +19,7 @@ const meta = (attr, name) => ({
 export function applyPageMeta(to) {
   const title = to.meta.title || 'DinoTeam'
   const description = to.meta.description || ''
-  const url = window.location.origin + to.path
+  const url = SITE_ORIGIN + to.path
 
   document.title = title
 

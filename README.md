@@ -34,9 +34,11 @@ node --env-file=.env server.js
 
 ```
 server.js              Production server: static files, SPA fallback, security headers, /api/contact
+seo-html.js            Per-route meta tags and JSON-LD injected by the server
 api/contact.js         Contact form handler -> e-mail via Resend
 tests/                 Vitest suites
 railway.json           Railway build and deploy settings
+src/config/seo.js      Domain, route paths, titles and descriptions (keep public/sitemap.xml in sync)
 src/config/site.js     Central settings: coach name, booking/shop URLs, socials, Google reviews, rubrics
 src/data/              Editable content: offers, FAQ, testimonials, partners, products, legal pages
 src/views/             One view per route (Coaching, Boutique, Collaborations, FAQ, legal, 404)

@@ -136,10 +136,10 @@ describe('security headers', () => {
 })
 
 describe('SPA fallback', () => {
-  for (const route of ['/', '/some/route', '/faq?x=1']) {
-    it(`serves index.html for ${route}`, async () => {
+  for (const [route, status] of [['/', 200], ['/some/route', 404], ['/faq?x=1', 200]]) {
+    it(`serves index.html with ${status} for ${route}`, async () => {
       const res = await get(route)
-      expect(res.status).toBe(200)
+      expect(res.status).toBe(status)
       expect(text(res)).toBe(INDEX_HTML)
       expect(res.headers['content-type']).toBe('text/html; charset=utf-8')
       expect(res.headers['cache-control']).toBe('no-cache')
@@ -281,7 +281,7 @@ describe('unsafe paths', () => {
   for (const raw of unsafe) {
     it(`never leaks files for ${raw}`, async () => {
       const res = await get(raw)
-      expect(res.status).toBe(200)
+      expect(res.status).toBe(404)
       expect(text(res)).toBe(INDEX_HTML)
       expect(text(res)).not.toContain('SECRET')
     })
@@ -301,7 +301,7 @@ describe('unsafe paths', () => {
   for (const raw of ['/assets', '/assets/', '/subdir', '/subdir/']) {
     it(`serves index.html instead of a listing for ${raw}`, async () => {
       const res = await get(raw)
-      expect(res.status).toBe(200)
+      expect(res.status).toBe(404)
       expect(text(res)).toBe(INDEX_HTML)
     })
   }

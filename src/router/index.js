@@ -1,101 +1,30 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { applyPageMeta } from '../composables/usePageMeta'
 import { afterSwap, beforeSwap, waitForSwap } from '../composables/useRouteTransition'
+import { notFoundSeo, routeSeo } from '../config/seo'
 import { shopIsOpen } from '../config/site'
 
+const seo = routeSeo(shopIsOpen)
+
+// Builds a route from its SEO entry (see config/seo.js).
+function page(name, component, meta = {}) {
+  const { path, ...head } = seo[name]
+  return { path, name, component, meta: { ...head, ...meta } }
+}
+
 const routes = [
-  {
-    path: '/',
-    name: 'coaching',
-    component: () => import('../views/CoachingView.vue'),
-    meta: {
-      title: 'Coach sportif à domicile et en salle – DinoTeam',
-      description:
-        'DinoTeam : coaching sportif personnalisé à domicile et en salle avec Enzo. Réserve ton bilan gratuit : chaque évolution est unique.',
-      rubric: '00',
-    },
-  },
-  {
-    path: '/boutique',
-    name: 'boutique',
-    component: () => import('../views/BoutiqueView.vue'),
-    // While the shop is closed the page is a "hatching" teaser, kept out of search engines
-    meta: shopIsOpen
-      ? {
-          title: 'Boutique vêtements et accessoires – DinoTeam',
-          description:
-            'Découvre la collection DinoTeam : sweats, joggings et accessoires sobres et solides aux couleurs de la team, disponibles sur la boutique en ligne.',
-          rubric: '01',
-        }
-      : {
-          title: 'Boutique – éclosion en cours – DinoTeam',
-          description:
-            'La boutique DinoTeam est en train d’éclore : vêtements et accessoires arrivent très bientôt.',
-          rubric: '01',
-          noindex: true,
-        },
-  },
-  {
-    path: '/collaborations',
-    name: 'collaborations',
-    component: () => import('../views/CollaborationsView.vue'),
-    meta: {
-      title: 'Collaborations et partenaires – DinoTeam',
-      description:
-        'Les partenaires et collaborations de DinoTeam : professionnels du sport, du bien-être et marques qui accompagnent la team au quotidien.',
-      rubric: '02',
-    },
-  },
-  {
-    path: '/faq',
-    name: 'faq',
-    component: () => import('../views/FaqView.vue'),
-    meta: {
-      title: 'FAQ coaching sportif et réseaux – DinoTeam',
-      description:
-        'Réponses aux questions fréquentes avant ta première séance de coaching, et tous les moyens de contacter Enzo : Instagram, Facebook, e-mail, téléphone.',
-      rubric: '03',
-    },
-  },
-  {
-    path: '/mentions-legales',
-    name: 'mentions-legales',
-    component: () => import('../views/LegalView.vue'),
-    meta: {
-      title: 'Mentions légales – DinoTeam',
-      description: 'Mentions légales du site DinoTeam : éditeur, hébergeur et propriété intellectuelle.',
-      noindex: true,
-    },
-  },
-  {
-    path: '/cgv',
-    name: 'cgv',
-    component: () => import('../views/LegalView.vue'),
-    meta: {
-      title: 'Conditions générales de vente – DinoTeam',
-      description: 'Conditions générales de vente des prestations de coaching sportif DinoTeam.',
-      noindex: true,
-    },
-  },
-  {
-    path: '/confidentialite',
-    name: 'confidentialite',
-    component: () => import('../views/LegalView.vue'),
-    meta: {
-      title: 'Politique de confidentialité – DinoTeam',
-      description: 'Politique de confidentialité du site DinoTeam : données collectées, droits et cookies.',
-      noindex: true,
-    },
-  },
+  page('coaching', () => import('../views/CoachingView.vue'), { rubric: '00' }),
+  page('boutique', () => import('../views/BoutiqueView.vue'), { rubric: '01' }),
+  page('collaborations', () => import('../views/CollaborationsView.vue'), { rubric: '02' }),
+  page('faq', () => import('../views/FaqView.vue'), { rubric: '03' }),
+  page('mentions-legales', () => import('../views/LegalView.vue')),
+  page('cgv', () => import('../views/LegalView.vue')),
+  page('confidentialite', () => import('../views/LegalView.vue')),
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('../views/NotFoundView.vue'),
-    meta: {
-      title: 'Page introuvable – DinoTeam',
-      description: "Cette page n'existe pas ou a été déplacée.",
-      noindex: true,
-    },
+    meta: notFoundSeo,
   },
 ]
 

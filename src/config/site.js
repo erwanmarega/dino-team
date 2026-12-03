@@ -3,8 +3,10 @@
 // Boutique switch. false = the /boutique page shows "Éclosion en cours" and its menu entry
 // is disabled; set it to true when the shop is ready. Always open with `npm run dev`
 // so the page can still be worked on locally.
-const shopOpen = false
-export const shopIsOpen = shopOpen || import.meta.env.DEV
+export const shopOpen = false
+// import.meta.env only exists under Vite: this file is also read by server.js (Node),
+// which relies on shopOpen.
+export const shopIsOpen = shopOpen || Boolean(import.meta.env && import.meta.env.DEV)
 
 export const site = {
   coachFirstName: 'Enzo',

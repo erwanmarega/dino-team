@@ -39,6 +39,8 @@ const sorted = [...partners].sort((a, b) =>
   String(a.num).localeCompare(String(b.num)),
 );
 
+// Number of distinct categories that have at least one partner
+const categoryCount = new Set(partners.map((p) => p.category)).size;
 const labelById = Object.fromEntries(categories.map((c) => [c.id, c.label]));
 
 // Searchable text of each partner, computed once (the list is static)
@@ -123,6 +125,7 @@ const currentCategory = computed(
     <section id="partenaires" class="directory">
       <div class="container">
         <div class="directory__top">
+          <div class="directory__main">
           <div v-reveal class="directory__head">
             <p class="label-caps text-primary">Les partenaires</p>
             <h2 class="directory__title">Explorer par <em>métier</em></h2>
@@ -173,6 +176,23 @@ const currentCategory = computed(
               </div>
             </div>
           </div>
+          </div>
+
+          <!-- Network size at a glance: total partners and distinct categories -->
+          <dl v-reveal="{ variant: 'up', delay: 200 }" class="stats">
+            <div class="stat">
+              <dt class="stat__label label-caps">Partenaires dans le réseau</dt>
+              <dd v-count-up="{ to: partners.length }" class="stat__value">
+                {{ partners.length }}
+              </dd>
+            </div>
+            <div class="stat">
+              <dt class="stat__label label-caps">Univers représentés</dt>
+              <dd v-count-up="{ to: categoryCount }" class="stat__value">
+                {{ categoryCount }}
+              </dd>
+            </div>
+          </dl>
         </div>
 
         <p v-if="currentCategory" class="examples text-muted">
@@ -361,6 +381,40 @@ const currentCategory = computed(
   flex-direction: column;
   gap: 2.5rem;
 }
+.directory__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  min-width: 0;
+}
+/* Big counters on the right of the heading (stacked under it on small screens) */
+.stats {
+  display: flex;
+  gap: 2.5rem;
+  margin: 0;
+}
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+}
+.stat + .stat {
+  padding-left: 2.5rem;
+  border-left: 1px solid var(--border);
+}
+.stat__value {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 6.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.stat__label {
+  max-width: 10rem;
+  color: var(--muted-foreground);
+}
 /* Editorial heading: light sans with a green display word */
 .directory__title {
   margin-top: 0.75rem;
@@ -544,7 +598,6 @@ const currentCategory = computed(
   }
   .directory__top {
     flex-direction: row;
-    flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
   }
