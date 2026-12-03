@@ -63,6 +63,8 @@ const toggle = (i) => {
 <style scoped>
 .faq {
   min-width: 0;
+  /* Clear the fixed 4rem header when reached via #faq */
+  scroll-margin-top: 6rem;
 }
 .faq__list {
   list-style: none;

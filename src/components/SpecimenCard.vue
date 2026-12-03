@@ -30,9 +30,13 @@ const jobLine = computed(() =>
   [props.partner.job, props.partner.specialty].filter(Boolean).join(' · '),
 )
 
-// "Category — Location", skipping whichever is empty
-const metaLine = computed(() =>
-  [props.categoryLabel, props.partner.location].filter(Boolean).join(' — '),
+// Labelled rows under the name; empty values are skipped
+const fields = computed(() =>
+  [
+    { label: 'Métier', value: jobLine.value, job: true },
+    { label: 'Catégorie', value: props.categoryLabel },
+    { label: 'Habitat', value: props.partner.location },
+  ].filter((f) => f.value),
 )
 
 // Partners still waiting for their contacts show dimmed, non-clickable labels
@@ -44,30 +48,47 @@ const hasLinks = computed(
 </script>
 
 <template>
-  <!-- Editorial card: photo, serif name + number, job, meta line, underlined links -->
+  <!-- Specimen card: photo on its own (no header bar), specimen number above the name,
+       labelled fields (job, category, place), links -->
   <article class="spec" :class="{ 'spec--gold': partner.gold }">
-    <div class="spec__photo">
+    <div class="spec__photo" :class="{ 'spec__photo--empty': !partner.photo }">
       <img
         v-if="partner.photo"
         :src="partner.photo"
         :alt="`${partner.name}, ${partner.job}`"
         loading="lazy"
       />
-      <span v-else class="spec__placeholder label-caps">Photo à venir</span>
+      <span v-else class="spec__placeholder label-caps">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="9" cy="9" r="2" />
+          <path d="m21 15-5-5L5 21" />
+        </svg>
+        Photo à venir
+      </span>
     </div>
 
     <div class="spec__body">
-      <div class="spec__id">
-        <h3 class="spec__name">{{ partner.name }}</h3>
-        <span class="spec__num label-caps">{{ partner.num }}</span>
-      </div>
-
-      <p v-if="jobLine" class="spec__job">
-        <span class="spec__job-label label-caps">Métier</span>
-        <span class="text-primary">{{ jobLine }}</span>
-      </p>
-
-      <p v-if="metaLine" class="spec__meta">{{ metaLine }}</p>
+      <span class="spec__num label-caps">Spécimen {{ partner.num }}</span>
+      <h3 class="spec__name">{{ partner.name }}</h3>
+      <dl v-if="fields.length" class="spec__fields">
+        <div
+          v-for="f in fields"
+          :key="f.label"
+          class="spec__field"
+        >
+          <dt class="spec__label label-caps">{{ f.label }}</dt>
+          <dd class="spec__value" :class="{ 'spec__value--job text-primary': f.job }">{{ f.value }}</dd>
+        </div>
+      </dl>
 
       <ul v-if="pending.length" class="spec__links">
         <li v-for="label in pending" :key="label">
@@ -96,16 +117,24 @@ const hasLinks = computed(
 .spec {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
   font-size: 0.9375rem;
+  transition: border-color 0.3s;
+}
+.spec__num {
+  color: var(--primary);
+  font-size: 0.6875rem;
 }
 .spec__photo {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
   overflow: hidden;
-  background: var(--card);
+  background: var(--background);
 }
 .spec__photo img {
   width: 100%;
@@ -114,51 +143,64 @@ const hasLinks = computed(
   object-position: center top;
   transition: scale 0.6s ease;
 }
+/* Missing photo: striped "to be filled" zone, as in the mockup */
+.spec__photo--empty {
+  background: repeating-linear-gradient(
+    135deg,
+    oklch(0.86 0.15 132 / 0.05) 0 12px,
+    transparent 12px 24px
+  );
+}
 .spec__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
   padding: 0.5rem;
-  color: var(--muted-foreground);
+  color: var(--primary);
   text-align: center;
+}
+.spec__placeholder svg {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 .spec__body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.875rem;
+  gap: 0.5rem;
   min-width: 0;
-}
-.spec__id {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
+  padding: 1.25rem 1.25rem 1.25rem;
 }
 .spec__name {
-  min-width: 0;
-  font-family: var(--font-sans);
-  font-size: 1.75rem;
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  text-transform: none;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
 }
-.spec__num {
-  flex: none;
-  color: var(--primary);
+/* Labelled rows (Métier / Catégorie / Habitat) split by a hairline */
+.spec__fields {
+  margin: 0.25rem 0 0.75rem;
 }
-.spec__job {
+.spec__field {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.625rem;
-  margin: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--border);
 }
-.spec__job-label {
+.spec__label {
+  margin: 0;
   color: var(--muted-foreground);
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
 }
-.spec__meta {
+.spec__value {
   margin: 0;
-  color: color-mix(in oklab, var(--foreground) 75%, transparent);
+  overflow-wrap: anywhere;
+}
+.spec__value--job {
+  font-weight: 500;
 }
 .spec__links {
   display: flex;
@@ -209,40 +251,52 @@ const hasLinks = computed(
     min-height: 2.75rem;
   }
 }
-/* Phones: thumbnail next to the identity instead of a full-width photo */
+/* Phones: a thumbnail next to the identity */
 @media (max-width: 639px) {
   .spec {
     display: grid;
     grid-template-columns: 6.5rem minmax(0, 1fr);
-    align-items: start;
-    gap: 1rem;
+    grid-template-areas: 'photo body';
   }
-  .spec__placeholder {
-    font-size: 0.6rem;
+  .spec__photo {
+    grid-area: photo;
+    align-self: start;
+    margin: 1rem 0 1rem 1rem;
+    border-radius: calc(var(--radius) - 2px);
   }
   .spec__body {
-    gap: 0.5rem;
+    grid-area: body;
+    padding: 1rem;
+  }
+  .spec__placeholder {
+    gap: 0.375rem;
+    font-size: 0.6rem;
+  }
+  .spec__placeholder svg {
+    width: 1.25rem;
+    height: 1.25rem;
   }
   .spec__name {
-    font-size: 1.5rem;
+    font-size: 1.625rem;
   }
 }
-/* Highlighted partner (people who helped build the brand): gold photo frame and number */
+/* Highlighted partner (people who helped build the brand): gold frame and number */
 .spec--gold {
   --gold: oklch(0.82 0.13 85);
+  border-color: color-mix(in oklab, var(--gold) 70%, transparent);
+  box-shadow: 0 0 32px -10px color-mix(in oklab, var(--gold) 55%, transparent);
 }
-.spec--gold .spec__photo {
-  outline: 2px solid var(--gold);
-  outline-offset: -2px;
-  box-shadow: 0 0 32px -8px color-mix(in oklab, var(--gold) 60%, transparent);
+.spec--gold .spec__field,
+.spec--gold .spec__links {
+  border-color: color-mix(in oklab, var(--gold) 35%, transparent);
 }
 .spec--gold .spec__num {
   color: var(--gold);
 }
-.spec--gold .spec__links {
-  border-top-color: color-mix(in oklab, var(--gold) 40%, transparent);
-}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .spec:not(.spec--gold):hover {
+    border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  }
   .spec:hover .spec__photo img {
     scale: 1.04;
   }

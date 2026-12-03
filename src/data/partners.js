@@ -142,6 +142,26 @@ export const categories = [
     label: 'Événementiel',
     examples: "DJ, organisateur d'événements, wedding planner…",
   },
+  {
+    id: 'entretien',
+    label: 'Entretien & services à domicile',
+    examples: "Agent d'entretien, aide à domicile, jardinier…",
+  },
+  {
+    id: 'conseil',
+    label: 'Conseil & entrepreneuriat',
+    examples: "Consultant, conseiller en stratégie, accompagnateur d'entreprise…",
+  },
+  {
+    id: 'sciences',
+    label: 'Sciences & recherche',
+    examples: 'Chercheur, biologiste, technicien de laboratoire…',
+  },
+  {
+    id: 'social',
+    label: 'Social & accompagnement humain',
+    examples: 'Éducateur spécialisé, assistant social, médiateur…',
+  },
 ]
 
 export const partners = [

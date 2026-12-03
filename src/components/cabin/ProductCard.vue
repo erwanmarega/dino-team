@@ -7,7 +7,8 @@ import { site } from '../../config/site'
 // Product card: side panel on desktop (opposite side of the item), bottom sheet on phones.
 // The photo slot is the landing spot of the flight: it first shows the crop as a fake-3D
 // object (ProductObject), then cross-fades to the real 3D model once it has loaded.
-// If the model is missing or fails, the fake-3D object stays.
+// If the model is missing or fails, the fake-3D object stays. A product with an official
+// photo shows that photo instead of its 3D model.
 const props = defineProps({
   product: { type: Object, required: true },
   // The flying crop has landed in the slot
@@ -33,7 +34,7 @@ const shopLink = computed(() => props.product.url || site.shopUrl)
           <ProductObject :product="product" :shown="objectShown" />
         </div>
         <div
-          v-if="product.model && modelState !== 'failed'"
+          v-if="product.model && !product.photo && modelState !== 'failed'"
           class="panel__model"
           :class="{ 'is-visible': modelVisible }"
           :inert="modelVisible ? null : ''"

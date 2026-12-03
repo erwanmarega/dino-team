@@ -157,9 +157,9 @@ const productCategories = computed(() => [
 .hero__inner {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   min-height: 88svh;
-  padding-top: 7rem;
+  padding-top: clamp(6rem, 14vh, 8rem);
   padding-bottom: 4rem;
 }
 .hero__content {
