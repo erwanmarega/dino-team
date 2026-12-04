@@ -50,7 +50,7 @@ const goals = [
           <span class="display-title__accent">est unique</span>
         </h1>
         <p class="hero-in hero__text" style="--i: 2">
-          Bienvenue dans l'univers DinoTeam. Je suis {{ firstName }}, fondateur
+          Bienvenue dans l'univers DinoTeam. Je suis {{ fullName }}, fondateur
           de la marque et coach sportif diplômé. J'ai la conviction que chacun
           peut progresser, peu importe qui il est et d'où il part ! Mon rôle est
           de t'accompagner vers tes objectifs, quels qu'ils soient, mais surtout

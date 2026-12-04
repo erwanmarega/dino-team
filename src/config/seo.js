@@ -8,9 +8,9 @@ export function routeSeo(shopIsOpen) {
   return {
     coaching: {
       path: '/',
-      title: 'Coach sportif à domicile en Île-de-France – DinoTeam',
+      title: 'Enzo Nuovo – Coach sportif en Île-de-France | DinoTeam',
       description:
-        'Coaching sportif personnalisé à domicile et en salle en Île-de-France (77, 92, 94) avec Enzo. Réserve ton bilan gratuit : chaque évolution est unique.',
+        'Enzo Nuovo, coach sportif en Île-de-France (77, 92, 94) : coaching personnalisé à domicile et en salle avec DinoTeam. Réserve ton bilan gratuit.',
     },
     // While the shop is closed the page is a "hatching" teaser, kept out of search engines
     boutique: shopIsOpen

@@ -3,7 +3,7 @@
 // Bracketed values are still missing: the page shows a "to complete" notice while any remain.
 
 // Date shown under each legal page title
-export const legalUpdated = '2 décembre 2026'
+export const legalUpdated = '4 décembre 2026'
 
 const editor = 'Enzo Nuovo, entrepreneur individuel, exerçant sous le nom commercial DinoTeam'
 const address = '20 rue des Quatre Vents, 77540 Rozay-en-Brie, France'
@@ -31,7 +31,7 @@ export const legal = {
     {
       heading: 'Hébergeur',
       paragraphs: [
-        'Le site est hébergé par Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis (vercel.com).',
+        'Le site est hébergé par Railway Corporation, 548 Market St PMB 68956, San Francisco, CA 94104, États-Unis (railway.com).',
       ],
     },
     {
@@ -43,7 +43,7 @@ export const legal = {
     },
     {
       heading: 'Crédits',
-      paragraphs: ['Conception et développement : Erwan Marega (ewmdev.com). Photographies : [CRÉDITS PHOTO].'],
+      paragraphs: ['Conception et développement : Erwan Marega (ewmdev.com). Photographies : Enzo Nuovo.'],
       // Words of the paragraphs above that render as external links
       links: { 'ewmdev.com': 'https://ewmdev.com' },
     },
@@ -147,6 +147,7 @@ export const legal = {
       heading: 'Données collectées',
       paragraphs: [
         'Prise de contact : les données que vous nous communiquez par le formulaire de contact du site, par e-mail, téléphone ou message sur les réseaux sociaux (identité, coordonnées, contenu du message).',
+        'Protection contre les abus : lors de l’envoi du formulaire de contact, votre adresse IP est utilisée pour limiter le nombre d’envois sur une période de 15 minutes. Cette limitation la conserve uniquement en mémoire vive, sans l’enregistrer dans une base de données ; elle est effacée ensuite ou au redémarrage du serveur. L’hébergeur peut par ailleurs traiter l’adresse IP dans ses journaux techniques.',
         'Réservation : lorsque vous réservez via Calendly, les informations saisies (nom, e-mail, créneau, éventuelles réponses aux questions) sont collectées par ce service.',
         "Accompagnement : pour les clients suivis, l'identité, les coordonnées, le poids, la taille, les mensurations, les informations relatives à l'état de santé, les habitudes de vie, les échanges par messagerie, les documents de suivi et, avec l'accord du client, des photographies de progression.",
       ],
@@ -154,7 +155,7 @@ export const legal = {
     {
       heading: 'Finalités et bases légales',
       paragraphs: [
-        "Répondre à vos demandes (intérêt légitime) ; gérer vos réservations, personnaliser l'accompagnement, suivre votre progression et organiser les séances (exécution du contrat) ; respecter nos obligations légales et comptables (obligation légale).",
+        "Répondre à vos demandes (intérêt légitime) ; gérer vos réservations, personnaliser l'accompagnement, suivre votre progression et organiser les séances (exécution du contrat) ; protéger le formulaire de contact contre les envois abusifs (intérêt légitime) ; respecter nos obligations légales et comptables (obligation légale).",
         "Les données de santé et les photographies ne sont traitées qu'avec le consentement écrit du client, recueilli au moyen d'un formulaire dédié qui précise aussi s'il autorise, de façon nominative ou anonymisée, ou refuse la diffusion de ses photos sur les réseaux sociaux et supports de communication de DinoTeam.",
       ],
     },
@@ -168,7 +169,7 @@ export const legal = {
       heading: 'Stockage, destinataires et sous-traitants',
       paragraphs: [
         "Les données de suivi sont conservées de manière sécurisée sur des documents et tableurs, sur Google Drive et via la messagerie professionnelle du Coach. Elles ne sont ni vendues ni transmises à des tiers sans consentement, sauf obligation légale.",
-        "Elles sont accessibles au Coach et, pour ce qui les concerne, à ses sous-traitants : Verified Trainer SAP pour la gestion des services à la personne et de l'avance immédiate du crédit d'impôt ; Google (Drive) ; Calendly pour la réservation ; Resend (Resend, Inc., États-Unis) pour l'envoi des messages du formulaire de contact ; Vercel (Vercel Inc., États-Unis) pour l'hébergement du site.",
+        "Elles sont accessibles au Coach et, pour ce qui les concerne, à ses sous-traitants : Verified Trainer SAP pour la gestion des services à la personne et de l'avance immédiate du crédit d'impôt ; Google (Drive) ; Calendly pour la réservation ; Resend (Resend, Inc., États-Unis) pour l'envoi des messages du formulaire de contact ; Railway (Railway Corporation, États-Unis) pour l'hébergement du site.",
         'Certains de ces prestataires sont établis hors de l’Union européenne ; les transferts sont encadrés par les garanties prévues par le RGPD (clauses contractuelles types de la Commission européenne ou décision d’adéquation).',
       ],
     },
