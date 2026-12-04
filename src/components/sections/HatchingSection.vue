@@ -123,9 +123,10 @@ const instagram = site.socials.instagramDinoteam || site.socials.instagram
   }
 }
 .hatch__title {
-  font-family: var(--font-display);
-  font-size: clamp(2.75rem, 12vw, 4.5rem);
+  font-family: var(--font-title);
+  font-size: clamp(2rem, 9vw, 3.5rem);
   font-weight: 900;
+  letter-spacing: -0.02em;
   line-height: 1;
   text-transform: uppercase;
 }

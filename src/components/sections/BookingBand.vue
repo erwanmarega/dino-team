@@ -61,14 +61,13 @@ const bilan = [
 .closing__title {
   display: flex;
   flex-direction: column;
-  font-size: clamp(3rem, 6.5vw, 5.5rem);
-  font-weight: 400;
-  line-height: 1.05;
-  text-transform: none;
+  font-size: clamp(2rem, 5.5vw, 4rem);
+  font-weight: 900;
+  line-height: 0.95;
+  text-transform: uppercase;
 }
 .closing__title-main {
-  font-family: var(--font-sans);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
 }
 
 .closing__text {

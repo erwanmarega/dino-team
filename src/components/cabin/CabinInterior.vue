@@ -340,9 +340,10 @@ onBeforeUnmount(() => {
 }
 .cabin__title {
   margin-top: 0.5rem;
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 9vw, 4.5rem);
+  font-family: var(--font-title);
+  font-size: clamp(1.875rem, 8vw, 3.25rem);
   font-weight: 900;
+  letter-spacing: -0.02em;
   line-height: 1;
   text-transform: uppercase;
 }

@@ -64,7 +64,7 @@ const submit = async () => {
       :aria-busy="status === 'sending'"
       @submit.prevent="submit"
     >
-      <h2 class="contact__title font-display">Écris-nous</h2>
+      <h2 class="contact__title">Écris-nous</h2>
 
       <div class="field">
         <label for="contact-name" class="field__label">Nom</label>
@@ -177,8 +177,8 @@ const submit = async () => {
 }
 .contact__title {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 900;
 }
 .field {
   display: flex;

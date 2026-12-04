@@ -87,7 +87,7 @@ function onDialogClick(event) {
           <p v-reveal class="label-caps text-primary">Témoignages</p>
           <h2 id="temoignages-title" v-lines class="title">
             <span class="title__lead">Leur aventure.</span>
-            <span class="title__main">Leurs mots.</span>
+            <span class="title__main title-accent">Leurs mots.</span>
           </h2>
           <p v-reveal="{ variant: 'up', delay: 300 }" class="headline__text">
             Parce que leur ressenti compte autant que leur progression, découvre
@@ -290,41 +290,22 @@ function onDialogClick(event) {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  text-transform: none;
+  font-size: clamp(2rem, 8.5vw, 4.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
 }
+/* Big white line on top, green accent line (.title-accent) below, as the hero title */
 .title__lead {
-  font-family: var(--font-display);
-  font-size: 2.5rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  line-height: 1.1;
-  color: var(--primary);
+  display: block;
 }
 .title__main {
-  font-family: var(--font-sans);
-  font-size: 2.5rem;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  margin-top: 0.5rem;
 }
 .headline__text {
   max-width: 36rem;
   font-size: 1.125rem;
   line-height: 1.65;
   color: color-mix(in oklab, var(--foreground) 85%, var(--background));
-}
-@media (min-width: 481px) {
-  .title__lead,
-  .title__main {
-    font-size: 3.5rem;
-  }
-}
-@media (min-width: 901px) {
-  .title__lead,
-  .title__main {
-    font-size: 4.5rem;
-  }
 }
 .google {
   display: flex;
@@ -519,7 +500,20 @@ function onDialogClick(event) {
 @media (min-width: 1024px) {
   .head {
     grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    gap: 4rem;
+    gap: 1.25rem 4rem;
+    align-items: start;
+  }
+  /* Flatten the headline into the grid so the Google block can start on the
+     title row instead of sitting at the bottom of the header */
+  .headline {
+    display: contents;
+  }
+  .headline > * {
+    grid-column: 1;
+  }
+  .google {
+    grid-column: 2;
+    grid-row: 2 / span 2;
   }
   .columns {
     display: grid;

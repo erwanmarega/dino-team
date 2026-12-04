@@ -161,9 +161,10 @@ const shopLink = computed(() => props.product.url || site.shopUrl)
   min-width: 0;
 }
 .panel__name {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-family: var(--font-title);
+  font-size: 1.125rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
   line-height: 1.1;
   text-transform: uppercase;
 }

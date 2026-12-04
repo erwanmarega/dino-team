@@ -11,10 +11,10 @@ const fullName = [site.coachFirstName, site.coachLastName]
   .filter(Boolean)
   .join(" ");
 
-// Credential pills; `icon` selects the inline SVG (cap | people | pin)
+// Credential pills; `icon` selects the inline SVG (cap | percent | pin)
 const creds = [
   { term: "Diplôme", value: "Licence STAPS – EM", icon: "cap" },
-  { term: "Public", value: "de 18 à 99+ ans", icon: "people" },
+  { term: "Crédit d'impôt", value: "50 % à domicile", icon: "percent" },
   { term: "Secteur", value: "77, 92, 94", icon: "pin" },
 ];
 const subnav = [
@@ -41,15 +41,6 @@ const goals = [
     <div class="container hero__grid">
       <div class="hero__copy">
         <div class="hero-in hero__intro" style="--i: 0">
-          <span class="hero__avatar" aria-hidden="true">
-            <img
-              :src="coachPhoto"
-              alt=""
-              width="64"
-              height="64"
-              loading="eager"
-            />
-          </span>
           <p class="label-caps text-primary">
             00 — Coaching sportif · Entrée dans l'univers DinoTeam
           </p>
@@ -146,10 +137,10 @@ const goals = [
                 <path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5" />
                 <path d="M22 9.5V14" />
               </template>
-              <template v-else-if="c.icon === 'people'">
-                <circle cx="9" cy="8" r="3.5" />
-                <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
-                <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7" />
+              <template v-else-if="c.icon === 'percent'">
+                <path d="M19 5 5 19" />
+                <circle cx="7" cy="7" r="2.5" />
+                <circle cx="17" cy="17" r="2.5" />
               </template>
               <template v-else>
                 <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
@@ -219,32 +210,10 @@ const goals = [
   align-items: center;
   gap: 0.875rem;
 }
-/* Small round portrait, only where the big photo is stacked below the copy */
-.hero__avatar {
-  flex: none;
-  width: 4rem;
-  height: 4rem;
-  position: relative;
-  overflow: hidden;
-  border: 1.5px solid var(--primary);
-  border-radius: 50%;
-}
-/* The source is a full-body shot: zoom in on the face */
-.hero__avatar img {
-  position: absolute;
-  top: -94%;
-  left: -112%;
-  width: 430%;
-  max-width: none;
-  height: auto;
-}
-@media (min-width: 1024px) {
-  .hero__avatar {
-    display: none;
-  }
-}
-.hero__title {
-  max-width: 11ch;
+/* Title look is shared (.display-title in style.css); only the wrap is hero-specific. */
+.hero__title .display-title__main {
+  /* Keeps "Chaque / Évolution" on two lines at every width */
+  max-width: 7.5em;
 }
 .hero__text {
   max-width: 36rem;

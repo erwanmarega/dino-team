@@ -35,7 +35,7 @@ const parts = (text, links = {}) => {
 
       <div class="legal__body card">
         <section v-for="s in sections" :key="s.heading" class="legal__block">
-          <h2 class="legal__h2 font-display">{{ s.heading }}</h2>
+          <h2 class="legal__h2">{{ s.heading }}</h2>
           <p v-for="(p, i) in s.paragraphs" :key="i">
             <template v-for="(part, j) in parts(p, s.links)" :key="j">
               <a
@@ -71,7 +71,7 @@ const parts = (text, links = {}) => {
   gap: 1rem;
 }
 .legal__title {
-  font-size: clamp(2.5rem, 9vw, 4.5rem);
+  font-size: clamp(1.5rem, 6.5vw, 3rem);
   font-weight: 900;
   overflow-wrap: anywhere;
 }
@@ -105,8 +105,8 @@ const parts = (text, links = {}) => {
 }
 .legal__h2 {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.125rem;
+  font-weight: 900;
   color: var(--foreground);
 }
 </style>

@@ -13,8 +13,9 @@
  *             --color-muted   (reference --muted: subtle surface)
  *   Gradients/shadows: --gradient-canopy  --gradient-side  --gradient-forest
  *             --shadow-glow  --shadow-card
- *   Misc:     --radius (.375rem)  --font-display  --font-sans
- *   Type:     only 2 families: Big Shoulders Display (titles) + Manrope (rest)
+ *   Misc:     --radius (.375rem)  --font-display  --font-title  --font-sans  --font-body
+ *   Type:     Montserrat Black (titles, --font-title), Big Shoulders Display
+ *             (numerals/codes), Montserrat (paragraphs), Manrope (UI: labels, buttons, nav…)
  *
  * UTILITIES
  *   .container            max-width 80rem, 1.5rem padding (2rem >= 768px)
@@ -80,7 +81,11 @@
   --shadow-card: 0 30px 60px -30px oklch(0 0 0 / 0.8);
 
   --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  /* Section titles (Montserrat Black, see .display-title / .title-accent) */
+  --font-title: 'Montserrat', var(--font-sans);
   --font-sans: 'Manrope', system-ui, sans-serif;
+  /* Descriptive paragraphs (client pick, see hero intro) */
+  --font-body: 'Montserrat', var(--font-sans);
 
   font-family: var(--font-sans);
   line-height: 1.55;
@@ -118,12 +123,18 @@ p {
   margin: 0;
 }
 
+/* Descriptive text; utility classes (.label-caps…) override it */
+p {
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-family: var(--font-title);
+  font-weight: 900;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
   line-height: 1;
 }
@@ -340,37 +351,37 @@ a:not(.btn):hover {
 }
 
 /* ---------- Page titles ---------- */
-/* Two-tier hero title: bold display line + green smaller display line under it.
+/* Two-tier title: big white Montserrat Black line + smaller green line.
  * Markup: <h1 class="display-title"><span class="display-title__main">…</span>
- *         <span class="display-title__accent">…</span></h1> */
+ *         <span class="display-title__accent">…</span></h1>
+ * `.title-accent` gives the same accent look to any other element. */
 .display-title {
   display: grid;
   justify-items: start;
   margin-top: 1rem;
-  font-family: var(--font-display);
+  font-family: var(--font-title);
   font-weight: 900;
-  font-size: clamp(3.25rem, 7vw, 5.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.035em;
-  text-transform: none;
-}
-.display-title__main,
-.display-title__accent {
-  display: block;
-}
-.display-title__accent {
-  color: var(--primary);
-  font-family: var(--font-display);
-  font-size: 0.62em;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.1;
+  font-size: clamp(2.25rem, 8.5vw, 4.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
-@media (min-width: 640px) {
-  .display-title {
-    font-size: clamp(4rem, 7vw, 5.5rem);
-  }
+.display-title__main {
+  display: block;
+}
+.display-title__accent,
+.title-accent {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 0.42em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.display-title__accent {
+  margin-top: 0.5rem;
 }
 
 /* ---------- Animations ---------- */

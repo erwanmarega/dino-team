@@ -31,7 +31,7 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
           <p v-reveal class="label-caps text-primary">Accompagnement</p>
           <h2 id="coaching-title" v-lines class="coaching__title">
             <span class="coaching__title-lead">À chacun</span>
-            <span class="coaching__title-main">sa façon d'évoluer</span>
+            <span class="coaching__title-main title-accent">sa façon d'évoluer</span>
           </h2>
         </div>
         <p v-reveal="{ variant: 'up', delay: 300 }" class="coaching__lead">
@@ -187,16 +187,10 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
   white-space: nowrap;
 }
 .more__title {
-  font-family: var(--font-sans);
-  font-weight: 400;
-  text-transform: none;
+  font-weight: 900;
 }
 .more__title em {
-  font-family: var(--font-display);
   font-style: normal;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--primary);
 }
 
@@ -216,23 +210,16 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  text-transform: none;
+  font-size: clamp(2.25rem, 8.5vw, 4.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
 }
+/* Big white line on top, green accent line (.title-accent) below, as the hero title */
 .coaching__title-lead {
-  font-family: var(--font-display);
-  font-size: 2.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  line-height: 1.1;
-  color: var(--primary);
+  display: block;
 }
 .coaching__title-main {
-  font-family: var(--font-sans);
-  font-size: 6rem;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  margin-top: 0.5rem;
 }
 .coaching__lead {
   max-width: 36rem;
@@ -305,10 +292,11 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
   color: var(--primary-foreground);
 }
 .formula__title {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  line-height: 1.05;
-  font-weight: 700;
+  font-family: var(--font-title);
+  font-size: 1.25rem;
+  line-height: 1.1;
+  font-weight: 900;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
 }
 .formula__nickname {
@@ -436,9 +424,9 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
   margin-top: 5rem;
 }
 .more__title {
-  font-size: 3.5rem;
+  font-size: 2.25rem;
   line-height: 1.05;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   text-align: center;
 }
 .more__list {
@@ -510,14 +498,8 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
   .coaching__head {
     gap: 1.75rem;
   }
-  .coaching__title-lead {
-    font-size: 2rem;
-  }
-  .coaching__title-main {
-    font-size: 3.75rem;
-  }
   .more__title {
-    font-size: 2.5rem;
+    font-size: 1.75rem;
   }
   .formulas {
     margin-top: 2.5rem;
@@ -623,12 +605,6 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
   }
 }
 @media (max-width: 480px) {
-  .coaching__title-lead {
-    font-size: 1.625rem;
-  }
-  .coaching__title-main {
-    font-size: 2.625rem;
-  }
   .more__name {
     font-size: 1.125rem;
   }

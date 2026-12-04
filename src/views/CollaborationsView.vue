@@ -299,9 +299,6 @@ const currentCategory = computed(
   font-size: 0.9375rem;
   font-weight: 600;
 }
-.hero__title {
-  max-width: 12ch;
-}
 .hero__lede {
   max-width: 36rem;
   margin-top: 1.5rem;
@@ -326,11 +323,11 @@ const currentCategory = computed(
 }
 .adn__title {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-title);
   font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .adn__list {
   display: grid;
@@ -418,20 +415,14 @@ const currentCategory = computed(
 /* Editorial heading: light sans with a green display word */
 .directory__title {
   margin-top: 0.75rem;
-  font-family: var(--font-sans);
-  font-size: clamp(2.5rem, 8vw, 4.5rem);
-  font-weight: 400;
+  font-size: clamp(1.875rem, 7vw, 3.25rem);
+  font-weight: 900;
   line-height: 1.05;
-  letter-spacing: -0.035em;
-  text-transform: none;
+  letter-spacing: -0.02em;
 }
 .directory__title em {
   color: var(--primary);
-  font-family: var(--font-display);
   font-style: normal;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 
 /* Search + category filter: labelled fields with an underline only */
@@ -537,13 +528,12 @@ const currentCategory = computed(
   gap: 0.625rem;
 }
 .join__title {
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 7vw, 3.5rem);
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  font-family: var(--font-title);
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
   line-height: 1;
   text-transform: uppercase;
-  text-transform: none;
 }
 .join__body {
   display: flex;

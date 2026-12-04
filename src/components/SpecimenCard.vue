@@ -173,10 +173,10 @@ const hasLinks = computed(
   padding: 1.25rem 1.25rem 1.25rem;
 }
 .spec__name {
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.01em;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
 }
 /* Labelled rows (Métier / Catégorie / Habitat) split by a hairline */
 .spec__fields {
@@ -277,7 +277,7 @@ const hasLinks = computed(
     height: 1.25rem;
   }
   .spec__name {
-    font-size: 1.625rem;
+    font-size: 1.125rem;
   }
 }
 /* Highlighted partner (people who helped build the brand): gold frame and number */

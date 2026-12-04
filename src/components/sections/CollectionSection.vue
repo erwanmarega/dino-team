@@ -337,8 +337,8 @@ const productCategories = computed(() => [
   text-align: center;
 }
 .cta__title {
-  font-size: 2.25rem;
-  font-weight: 800;
+  font-size: 1.5rem;
+  font-weight: 900;
 }
 .cta__text {
   margin-top: 0.5rem;
@@ -363,7 +363,7 @@ const productCategories = computed(() => [
     text-align: left;
   }
   .cta__title {
-    font-size: 2.75rem;
+    font-size: 2rem;
   }
 }
 @media (min-width: 1024px) {

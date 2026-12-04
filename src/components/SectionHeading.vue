@@ -20,15 +20,15 @@ defineProps({
 }
 .heading__title {
   margin-top: 0.75rem;
-  font-size: 3rem;
-  font-weight: 800;
+  font-size: clamp(1.875rem, 7vw, 2.5rem);
+  font-weight: 900;
 }
 .heading__text {
   margin-top: 1rem;
 }
 @media (min-width: 768px) {
   .heading__title {
-    font-size: 3.75rem;
+    font-size: 2.75rem;
   }
 }
 </style>
