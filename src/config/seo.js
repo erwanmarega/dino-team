@@ -8,9 +8,9 @@ export function routeSeo(shopIsOpen) {
   return {
     coaching: {
       path: '/',
-      title: 'Enzo Nuovo – Coach sportif en Île-de-France | DinoTeam',
+      title: 'Enzo Nuovo – Coach sportif en Seine-et-Marne (77) | DinoTeam',
       description:
-        'Enzo Nuovo, coach sportif en Île-de-France (77, 92, 94) : coaching personnalisé à domicile et en salle avec DinoTeam. Réserve ton bilan gratuit.',
+        'Enzo Nuovo, coach sportif en Seine-et-Marne (77) : coaching personnalisé à domicile et en salle, aussi dans le 92 et le 94. Réserve ton bilan gratuit.',
     },
     // While the shop is closed the page is a "hatching" teaser, kept out of search engines
     boutique: shopIsOpen
