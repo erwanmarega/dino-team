@@ -1,15 +1,39 @@
 <script setup>
+import { ref } from "vue";
 import SceneSection from "../SceneSection.vue";
 import BookingLink from "../BookingLink.vue";
 
 import { site } from "../../config/site";
-import coachPhoto from "../../assets/coach/enzo-hero.webp";
+import coachRugby from "../../assets/coach/enzo-rugby.webp";
+import coachPortrait from "../../assets/coach/enzo-portrait-talk.webp";
+import { useSlideshow } from "../../composables/useSlideshow";
+import { useSectionNav } from "../../composables/useSectionNav";
 import { forestRails } from "../../assets/scenes";
 
 const firstName = site.coachFirstName;
 const fullName = [site.coachFirstName, site.coachLastName]
   .filter(Boolean)
   .join(" ");
+
+// Hero slideshow: add a photo by adding one line here.
+// `position` is the object-position that keeps the coach above the info card.
+const slides = [
+  {
+    src: coachRugby,
+    alt: `${firstName}, coach sportif DinoTeam, en pleine course pendant un match de rugby`,
+    width: 1514,
+    height: 852,
+    position: "66% 50%",
+  },
+  {
+    src: coachPortrait,
+    alt: `${firstName}, coach sportif DinoTeam, souriant face caméra`,
+    width: 1107,
+    height: 1421,
+    position: "50% 30%",
+  },
+];
+const { active, goTo, pause, resume } = useSlideshow(slides.length);
 
 // Credential pills; `icon` selects the inline SVG (cap | percent | pin)
 const creds = [
@@ -22,6 +46,15 @@ const subnav = [
   { href: "#fiches", label: "Accompagnement" },
   { href: "#temoignages", label: "Témoignages" },
 ];
+// The subnav docks under the header once scrolled past, and highlights the
+// section being read, so any part of the landing stays one click away.
+const subnavEl = ref(null);
+const subnavAnchor = ref(null);
+const { docked, active: activeSection } = useSectionNav({
+  anchor: subnavAnchor,
+  nav: subnavEl,
+  ids: subnav.map((s) => s.href.slice(1)),
+});
 // Goal badges; `icon` selects the inline SVG (dumbbell | heart | jaw)
 const goals = [
   { key: "muscu", label: "Musculation", icon: "dumbbell" },
@@ -46,8 +79,9 @@ const goals = [
           </p>
         </div>
         <h1 class="hero-in display-title hero__title" style="--i: 1">
-          <span class="display-title__main">Chaque évolution</span>
-          <span class="display-title__accent">est unique</span>
+          <span>Chaque</span>
+          <span class="title-outline">évolution</span>
+          <span>est <span class="title-accent">unique</span></span>
         </h1>
         <p class="hero-in hero__text" style="--i: 2">
           Bienvenue dans l'univers DinoTeam. Je suis {{ fullName }}, fondateur
@@ -153,17 +187,41 @@ const goals = [
         </dl>
       </div>
 
-      <figure class="hero__photo">
+      <figure
+        class="hero__photo"
+        @mouseenter="pause"
+        @mouseleave="resume"
+        @focusin="pause"
+        @focusout="resume"
+      >
         <div class="hero__frame">
-          <img
-            v-parallax="-0.03"
-            :src="coachPhoto"
-            :alt="`${firstName}, coach sportif DinoTeam, bras fléchis`"
-            class="hero__img"
-            width="1050"
-            height="1400"
-            fetchpriority="high"
-          />
+          <div v-parallax="-0.03" class="hero__slides">
+            <img
+              v-for="(s, i) in slides"
+              :key="s.src"
+              :src="s.src"
+              :alt="s.alt"
+              class="hero__img"
+              :class="{ 'is-active': i === active }"
+              :style="{ objectPosition: s.position }"
+              :width="s.width"
+              :height="s.height"
+              :fetchpriority="i === 0 ? 'high' : undefined"
+              decoding="async"
+              :aria-hidden="i === active ? undefined : 'true'"
+            />
+          </div>
+          <div v-if="slides.length > 1" class="hero__dots">
+            <button
+              v-for="(s, i) in slides"
+              :key="s.src"
+              type="button"
+              class="hero__dot"
+              :aria-label="`Photo ${i + 1} sur ${slides.length}`"
+              :aria-current="i === active ? 'true' : undefined"
+              @click="goTo(i)"
+            ></button>
+          </div>
         </div>
         <figcaption class="specimen glass shadow-card">
           <div class="specimen__head label-caps">
@@ -181,8 +239,20 @@ const goals = [
       </figure>
     </div>
 
-    <nav class="subnav glass" aria-label="Sections du coaching">
-      <a v-for="s in subnav" :key="s.href" :href="s.href" class="label-caps">
+    <span ref="subnavAnchor" class="subnav-anchor" aria-hidden="true"></span>
+    <nav
+      ref="subnavEl"
+      class="subnav glass"
+      :class="{ 'is-docked': docked }"
+      aria-label="Sections du coaching"
+    >
+      <a
+        v-for="(s, i) in subnav"
+        :key="s.href"
+        :href="s.href"
+        class="label-caps"
+        :aria-current="i === activeSection ? 'location' : undefined"
+      >
         {{ s.label }}
       </a>
     </nav>
@@ -192,6 +262,10 @@ const goals = [
 <style scoped>
 .hero {
   min-height: 100svh;
+  /* SceneSection isolates its stacking context, which would trap the docked
+     subnav under the following sections: lift the whole hero instead (it never
+     overlaps them; still below the header, 50, and the overlays). */
+  z-index: 45;
 }
 .hero__grid {
   display: grid;
@@ -210,10 +284,13 @@ const goals = [
   align-items: center;
   gap: 0.875rem;
 }
-/* Title look is shared (.display-title in style.css); only the wrap is hero-specific. */
-.hero__title .display-title__main {
-  /* Keeps "Chaque / Évolution" on two lines at every width */
-  max-width: 7.5em;
+/* Title look is shared (.display-title in style.css); only the size is
+   hero-specific: as big as "ÉVOLUTION" can be without leaving the column. */
+.hero__copy {
+  container-type: inline-size;
+}
+.hero__title {
+  font-size: clamp(2.75rem, 15.5cqi, 6.5rem);
 }
 .hero__text {
   max-width: 36rem;
@@ -401,8 +478,8 @@ const goals = [
     transform: translateY(18px);
   }
 }
-/* Parallax photo: oversized inside the frame so edges never show */
-.hero__img[data-parallax] {
+/* Parallax slides: oversized inside the frame so edges never show */
+.hero__slides[data-parallax] {
   transform: translateY(var(--parallax-y, 0px)) scale(1.1);
   will-change: transform;
 }
@@ -428,8 +505,10 @@ const goals = [
   }
 }
 
-/* Colour-grade the sunny pool photo so it sits in the dark jungle decor:
-   muted, green-tinted, vignetted and fading into the scene at the bottom. */
+/* Colour-grade the slideshow photos so they sit in the dark jungle decor:
+   muted, green-tinted, vignetted and fading into the scene at the bottom.
+   The green cast is kept light so the photos keep some of their colour.
+   Both overlays sit above every slide. */
 .hero__frame {
   position: relative;
   overflow: hidden;
@@ -444,11 +523,11 @@ const goals = [
   inset: 0;
   pointer-events: none;
 }
-/* Green cast over the cyan water and blue sky */
+/* Green cast over the grey sky and red jerseys */
 .hero__frame::before {
   background: var(--forest);
   mix-blend-mode: color;
-  opacity: 0.45;
+  opacity: 0.3;
 }
 /* Vignette + bottom fade into the background */
 .hero__frame::after {
@@ -459,15 +538,61 @@ const goals = [
     ),
     linear-gradient(180deg, transparent 50%, oklch(0.13 0.008 155 / 0.9) 100%);
 }
+/* Slides are stacked and crossfaded; the wrapper carries the parallax */
+.hero__slides {
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
 .hero__img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  /* The height attribute would otherwise win over aspect-ratio */
-  height: auto;
-  aspect-ratio: 4 / 5;
+  height: 100%;
   object-fit: cover;
-  object-position: 50% 20%;
+  /* object-position is set per slide (inline) */
   filter: saturate(0.7) brightness(0.82) contrast(1.08);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.hero__img.is-active {
+  opacity: 1;
+}
+/* Slide indicator: top-right, above the grade overlays */
+.hero__dots {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: flex;
+}
+.hero__dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.hero__dot::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--foreground) 70%, transparent);
+  border-radius: 999px;
+  background: oklch(0.13 0.008 155 / 0.48);
+  transition: background-color 0.3s, border-color 0.3s;
+}
+.hero__dot[aria-current="true"]::before {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.hero__dot:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  border-radius: 999px;
 }
 .specimen {
   /* Sits inside the bottom of the photo with the same inset on every side, so
@@ -513,6 +638,36 @@ const goals = [
   background: var(--color-accent);
   color: var(--foreground);
 }
+.subnav a[aria-current] {
+  color: var(--primary);
+}
+/* Resting bottom edge of the subnav: the scroll position where it docks is
+   read from here, since the nav itself moves once docked. */
+.subnav-anchor {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0;
+  width: 1px;
+  height: 0;
+  pointer-events: none;
+}
+/* Docked: follows the reader just under the fixed header (4rem), below the
+   header and menu overlay (z-index 50+). Leaving the flow shifts nothing, the
+   resting nav is already absolutely positioned. */
+.subnav.is-docked {
+  position: fixed;
+  top: calc(4rem + 0.75rem);
+  bottom: auto;
+  background: oklch(0.13 0.008 155 / 0.82);
+  box-shadow: 0 10px 30px oklch(0 0 0 / 0.35);
+  animation: subnav-dock 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes subnav-dock {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
 
 /* Phones: tighter stack so the photo comes sooner (goal badges 2 per row) */
 @media (max-width: 639px) {
@@ -555,8 +710,12 @@ const goals = [
 @media (prefers-reduced-motion: reduce) {
   .hero-in,
   .hero__frame,
-  .specimen {
+  .specimen,
+  .subnav.is-docked {
     animation: none;
+  }
+  .hero__img {
+    transition: none;
   }
   .lifeline__path {
     animation: none;

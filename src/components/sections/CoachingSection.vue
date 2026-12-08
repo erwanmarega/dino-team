@@ -2,6 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { fiches, options } from "../../data/offers";
 import { useSwipeTrack } from "../../composables/useSwipeTrack";
+import { site } from "../../config/site";
+import sessionPhoto from "../../assets/coach/enzo-session.webp";
 
 // Footnotes shown after the options list, marked by a "*" on their option
 const notes = computed(() => options.filter((o) => o.note).map((o) => o.note));
@@ -30,8 +32,9 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
         <div class="coaching__headline">
           <p v-reveal class="label-caps text-primary">Accompagnement</p>
           <h2 id="coaching-title" v-lines class="coaching__title">
-            <span class="coaching__title-lead">À chacun</span>
-            <span class="coaching__title-main title-accent">sa façon d'évoluer</span>
+            <span>À chacun</span>
+            <span class="title-outline">sa façon</span>
+            <span class="title-accent">d'évoluer</span>
           </h2>
         </div>
         <p v-reveal="{ variant: 'up', delay: 300 }" class="coaching__lead">
@@ -41,6 +44,17 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
           échange et un bilan personnalisé.
         </p>
       </div>
+
+      <figure v-reveal="{ variant: 'up', delay: 200 }" class="coaching__photo">
+        <img
+          :src="sessionPhoto"
+          :alt="`${site.coachFirstName} et une cliente en planche face à face pendant une séance en salle`"
+          width="1672"
+          height="941"
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
 
       <div class="formulas">
         <ul
@@ -178,6 +192,12 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
   background: var(--background);
   scroll-margin-top: 4rem;
 }
+/* Tablet and up: the hero subnav docks under the header, keep the title clear of it */
+@media (min-width: 768px) {
+  .coaching {
+    scroll-margin-top: 7rem;
+  }
+}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -202,6 +222,7 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
   gap: 2rem;
 }
 .coaching__headline {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -209,23 +230,60 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
 .coaching__title {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  font-size: clamp(2.25rem, 8.5vw, 4.25rem);
+  /* Bold-landing look: white / outlined / green lines at one size,
+     as large as the longest line allows in its column */
+  font-size: clamp(2.25rem, 15cqi, 5.5rem);
+  /* Room between "façon" (cedilla) and "d'évoluer" (accent) */
+  row-gap: 0.14em;
   line-height: 0.95;
   letter-spacing: -0.02em;
-}
-/* Big white line on top, green accent line (.title-accent) below, as the hero title */
-.coaching__title-lead {
-  display: block;
-}
-.coaching__title-main {
-  margin-top: 0.5rem;
 }
 .coaching__lead {
   max-width: 36rem;
   font-size: 1.125rem;
   line-height: 1.65;
   color: color-mix(in oklab, var(--foreground) 85%, var(--background));
+}
+
+/* Session photo: framed banner between the head and the formulas on small
+   screens, graded like the hero photo (muted, green cast, vignette). From
+   1024px it bleeds off the right edge behind the head (see below). */
+.coaching__photo {
+  position: relative;
+  margin: 3rem 0 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--forest-deep);
+}
+.coaching__photo::before,
+.coaching__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.coaching__photo::before {
+  background: var(--forest);
+  mix-blend-mode: color;
+  opacity: 0.3;
+}
+.coaching__photo::after {
+  background: radial-gradient(
+    120% 100% at 50% 50%,
+    transparent 50%,
+    oklch(0.13 0.008 155 / 0.6) 100%
+  );
+}
+.coaching__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  /* Keep both faces in the band when it gets wider */
+  object-position: 50% 30%;
+  filter: saturate(0.8) brightness(0.9) contrast(1.06);
 }
 
 /* Formulas: open columns on desktop, swipe carousel on mobile */
@@ -327,6 +385,9 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
 /* Desktop columns: each column spans 6 shared rows (top, title, text, format,
    zone, price) through subgrid, so the spec rows line up across columns. */
 @media (min-width: 900px) {
+  .coaching__photo img {
+    aspect-ratio: 2 / 1;
+  }
   .formulas__list {
     row-gap: 0;
   }
@@ -345,6 +406,56 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
   }
   .formula__specs {
     display: contents;
+  }
+}
+/* Desktop intro: the photo is pinned to the section's top-right corner and
+   fades into the background towards the left and the bottom, so the head
+   (narrow column, title over lead) reads on top of it. The head is at least
+   as tall as the photo so the formulas always start below it. */
+@media (min-width: 1024px) {
+  .coaching {
+    --intro-h: clamp(34rem, 43vw, 42rem);
+  }
+  .coaching__head {
+    position: relative;
+    z-index: 1;
+    max-width: 33rem;
+    min-height: calc(var(--intro-h) - 4.5rem);
+    padding-top: 2.5rem;
+    gap: 1.5rem;
+  }
+  .coaching__title {
+    font-size: clamp(2.25rem, 13cqi, 4.25rem);
+  }
+  .coaching__photo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 53%;
+    height: var(--intro-h);
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .coaching__photo::after {
+    background:
+      linear-gradient(
+        90deg,
+        var(--background) 0%,
+        color-mix(in oklab, var(--background) 60%, transparent) 18%,
+        transparent 45%
+      ),
+      linear-gradient(0deg, var(--background) 0%, transparent 30%);
+  }
+  .coaching__photo img {
+    height: 100%;
+    aspect-ratio: auto;
+    /* Coach (left of the frame) first: the client may crop at the right edge */
+    object-position: 12% 25%;
+  }
+  .formulas {
+    margin-top: 2.5rem;
   }
 }
 .formula__label {

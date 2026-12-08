@@ -86,8 +86,8 @@ function onDialogClick(event) {
         <div class="headline">
           <p v-reveal class="label-caps text-primary">Témoignages</p>
           <h2 id="temoignages-title" v-lines class="title">
-            <span class="title__lead">Leur aventure.</span>
-            <span class="title__main title-accent">Leurs mots.</span>
+            <span>Leur <span class="title-outline">aventure.</span></span>
+            <span class="title-accent">Leurs mots.</span>
           </h2>
           <p v-reveal="{ variant: 'up', delay: 300 }" class="headline__text">
             Parce que leur ressenti compte autant que leur progression, découvre
@@ -289,17 +289,11 @@ function onDialogClick(event) {
 .title {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  /* Same rhythm as the other section titles (white / outline / green) */
+  row-gap: 0.08em;
   font-size: clamp(2rem, 8.5vw, 4.25rem);
   line-height: 0.95;
   letter-spacing: -0.02em;
-}
-/* Big white line on top, green accent line (.title-accent) below, as the hero title */
-.title__lead {
-  display: block;
-}
-.title__main {
-  margin-top: 0.5rem;
 }
 .headline__text {
   max-width: 36rem;

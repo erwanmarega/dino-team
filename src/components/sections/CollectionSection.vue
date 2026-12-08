@@ -37,8 +37,9 @@ const productCategories = computed(() => [
         <div class="hero__content animate-rise">
           <p class="label-caps text-primary">01 — Boutique</p>
           <h1 class="display-title">
-            <span class="display-title__main">La collection</span>
-            <span class="display-title__accent">DinoTeam</span>
+            <span>La</span>
+            <span class="title-outline">collection</span>
+            <span class="title-accent">DinoTeam</span>
           </h1>
           <p class="hero__lede">
             DinoTeam, c'est aussi une identité que l'on peut porter fièrement !

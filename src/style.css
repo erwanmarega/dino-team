@@ -351,37 +351,54 @@ a:not(.btn):hover {
 }
 
 /* ---------- Page titles ---------- */
-/* Two-tier title: big white Montserrat Black line + smaller green line.
- * Markup: <h1 class="display-title"><span class="display-title__main">…</span>
- *         <span class="display-title__accent">…</span></h1>
- * `.title-accent` gives the same accent look to any other element. */
+/* Montserrat Black with its overlapping contours merged (fontTools
+ * removeOverlaps on @fontsource/montserrat latin-900, SIL OFL 1.1): the stock
+ * file draws stray strokes inside letters once outlined with text-stroke.
+ * Same metrics, so swapping it in never shifts the layout. */
+@font-face {
+  font-family: 'Montserrat Outline';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('./assets/fonts/montserrat-latin-900-outline.woff2') format('woff2');
+}
+/* Poster-style title (bold landing): every line at the same size, a white
+ * line, an outlined line, a green line. Use any subset, in any order.
+ * Markup: <h1 class="display-title"><span>…</span>
+ *         <span class="title-outline">…</span>
+ *         <span class="title-accent">…</span></h1>
+ * Direct children are lines; .title-accent / .title-outline also work on a
+ * word inside a line, and in any other heading (they only change the paint). */
 .display-title {
   display: grid;
   justify-items: start;
   margin-top: 1rem;
   font-family: var(--font-title);
   font-weight: 900;
-  font-size: clamp(2.25rem, 8.5vw, 4.25rem);
+  font-size: clamp(2.5rem, 8vw, 5.25rem);
   line-height: 0.95;
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
-.display-title__main {
+.display-title > * {
   display: block;
 }
 .display-title__accent,
 .title-accent {
-  display: block;
-  font-family: var(--font-title);
-  font-size: 0.42em;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  line-height: 1.1;
-  text-transform: uppercase;
   color: var(--primary);
 }
-.display-title__accent {
-  margin-top: 0.5rem;
+.display-title__outline,
+.title-outline {
+  font-family: 'Montserrat Outline', var(--font-title);
+  color: transparent;
+  -webkit-text-stroke: max(1.25px, 0.022em) var(--title-outline, var(--foreground));
+}
+/* No stroke support: plain text rather than invisible text */
+@supports not (-webkit-text-stroke: 1px black) {
+  .display-title__outline,
+  .title-outline {
+    color: var(--title-outline, var(--foreground));
+  }
 }
 
 /* ---------- Animations ---------- */

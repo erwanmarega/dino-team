@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import BookingLink from '../BookingLink.vue'
 import { site } from '../../config/site'
+import coachAvatar from '../../assets/coach/enzo-avatar.webp'
 
 const hasBooking = Boolean(site.bookingUrl || site.discoveryUrl)
 
@@ -64,7 +65,21 @@ const submit = async () => {
       :aria-busy="status === 'sending'"
       @submit.prevent="submit"
     >
-      <h2 class="contact__title">Écris-nous</h2>
+      <div class="contact__head">
+        <img
+          :src="coachAvatar"
+          :alt="`${site.coachFirstName}, coach sportif DinoTeam`"
+          class="contact__avatar"
+          width="320"
+          height="320"
+          loading="lazy"
+          decoding="async"
+        />
+        <div>
+          <h2 class="contact__title">Écris-nous</h2>
+          <p class="contact__who">{{ site.coachFirstName }} · Coach DinoTeam</p>
+        </div>
+      </div>
 
       <div class="field">
         <label for="contact-name" class="field__label">Nom</label>
@@ -175,10 +190,32 @@ const submit = async () => {
   gap: 0.75rem;
   padding: 1.25rem;
 }
+/* Coach portrait next to the title: the person who answers the message */
+.contact__head {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+.contact__avatar {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  border: 2px solid color-mix(in oklab, var(--primary) 55%, transparent);
+  border-radius: 999px;
+  object-fit: cover;
+  /* Muted like the other coach photos so it sits in the dark decor */
+  filter: saturate(0.85) brightness(0.92);
+}
 .contact__title {
   margin: 0;
   font-size: 1.375rem;
   font-weight: 900;
+}
+.contact__who {
+  margin: 0.125rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
 }
 .field {
   display: flex;

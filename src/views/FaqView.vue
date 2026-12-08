@@ -17,8 +17,8 @@ const subnav = [
       <div class="container hero__inner">
         <p class="label-caps text-primary">03 — FAQ &amp; Réseaux · La clairière</p>
         <h1 class="display-title animate-rise">
-          <span class="display-title__main">Là où nos chemins</span>
-          <span class="display-title__accent">se croisent</span>
+          <span>Là où nos chemins</span>
+          <span class="title-accent">se croisent</span>
         </h1>
         <p class="hero__lede">
           Une question, une idée, envie d'échanger ou de rejoindre l'aventure ? Tu es au bon endroit ! La clairière est un espace ouvert à tous.

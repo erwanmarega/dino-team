@@ -14,7 +14,8 @@ const bilan = [
     <div class="container closing__inner">
       <div class="closing__intro">
         <h2 id="closing-title" v-lines class="closing__title">
-          <span class="closing__title-main">Prêt pour l'aventure ?</span>
+          <span>Prêt pour</span>
+          <span class="title-outline">l'aventure&nbsp;?</span>
         </h2>
         <p v-reveal="{ variant: 'up', delay: 250 }" class="closing__text">
           Peu importe ton niveau, tes objectifs ou tes hésitations, prenons le
@@ -57,17 +58,18 @@ const bilan = [
   align-items: start;
 }
 
-/* Left: two-tier title (light sans over green display) and pitch */
+/* Left: bold-landing title (white line over an outlined line) and pitch */
+.closing__intro {
+  container-type: inline-size;
+}
 .closing__title {
   display: flex;
   flex-direction: column;
-  font-size: clamp(2rem, 5.5vw, 4rem);
+  font-size: clamp(2rem, 12.5cqi, 5.5rem);
   font-weight: 900;
   line-height: 0.95;
-  text-transform: uppercase;
-}
-.closing__title-main {
   letter-spacing: -0.02em;
+  text-transform: uppercase;
 }
 
 .closing__text {

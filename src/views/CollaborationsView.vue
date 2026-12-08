@@ -88,8 +88,8 @@ const currentCategory = computed(
             Coaching sportif · Un réseau de confiance
           </p>
           <h1 class="display-title hero__title">
-            <span class="display-title__main">Le réseau</span>
-            <span class="display-title__accent">DinoTeam</span>
+            <span>Le réseau</span>
+            <span class="title-accent">DinoTeam</span>
           </h1>
           <p class="hero__lede">
             Bienvenue au campement DinoTeam ! Un réseau de professionnels issus
