@@ -3,7 +3,7 @@
 // Bracketed values are still missing: the page shows a "to complete" notice while any remain.
 
 // Date shown under each legal page title
-export const legalUpdated = '4 décembre 2026'
+export const legalUpdated = '8 décembre 2026'
 
 const editor = 'Enzo Nuovo, entrepreneur individuel, exerçant sous le nom commercial DinoTeam'
 const address = '20 rue des Quatre Vents, 77540 Rozay-en-Brie, France'
@@ -68,7 +68,7 @@ export const legal = {
     {
       heading: 'Tarifs et crédit d’impôt',
       paragraphs: [
-        'Les tarifs en vigueur sont ceux affichés sur le site (séances à partir de 40 € TTC ; options d’accompagnement à 75 € TTC par mois) et précisés dans le contrat signé avec le Client. [TVA : préciser « TVA non applicable, art. 293 B du CGI » si c’est le cas].',
+        'Les tarifs en vigueur sont ceux affichés sur le site (séances à partir de 40 € ; options d’accompagnement à 75 € par mois) et précisés dans le contrat signé avec le Client. TVA non applicable, art. 293 B du CGI.',
         "Les séances à domicile peuvent ouvrir droit à un crédit d'impôt au titre des services à la personne, géré avec la société partenaire Verified Trainer SAP (SIRET 943 371 484 00016), qui assure la gestion administrative et le dispositif d'avance immédiate du crédit d'impôt.",
         "Le bénéfice du crédit d'impôt dépend de l'éligibilité personnelle du Client et des règles fiscales en vigueur. Le Coach ne garantit pas son obtention et ne peut être tenu responsable d'un refus de l'administration fiscale. Dans tous les cas, le Client reste redevable du montant total des séances réalisées.",
       ],
@@ -126,7 +126,8 @@ export const legal = {
     {
       heading: 'Médiation de la consommation',
       paragraphs: [
-        'En cas de litige, les parties recherchent d’abord une solution amiable. À défaut, le Client peut recourir gratuitement au médiateur de la consommation : [MÉDIATEUR — NOM, ADRESSE, SITE WEB].',
+        'Conformément aux dispositions du Code de la consommation concernant le processus de médiation des litiges de la consommation, après avoir sollicité le Coach et à défaut de réponse satisfaisante, le Client a la possibilité de recourir gratuitement à une procédure de médiation de la consommation auprès de :',
+        'CM2C, 49 rue de Ponthieu, 75008 Paris. Tél. : 01 89 47 00 14. Site internet : https://www.cm2c.net/declarer-un-litige.php. E-mail : litiges@cm2c.net.',
       ],
     },
     {
