@@ -49,8 +49,8 @@ const toggle = (i) => (openIndex.value = openIndex.value === i ? -1 : i);
         <img
           :src="sessionPhoto"
           :alt="`${site.coachFirstName} et une cliente en planche face à face pendant une séance en salle`"
-          width="1672"
-          height="941"
+          width="1392"
+          height="778"
           loading="lazy"
           decoding="async"
         />

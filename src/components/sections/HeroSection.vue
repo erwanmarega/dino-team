@@ -4,7 +4,6 @@ import SceneSection from "../SceneSection.vue";
 import BookingLink from "../BookingLink.vue";
 
 import { site } from "../../config/site";
-import coachRugby from "../../assets/coach/enzo-rugby.webp";
 import coachPortrait from "../../assets/coach/enzo-portrait-talk.webp";
 import coachStanding from "../../assets/coach/enzo-standing.webp";
 import { useSlideshow } from "../../composables/useSlideshow";
@@ -20,11 +19,11 @@ const fullName = [site.coachFirstName, site.coachLastName]
 // `position` is the object-position that keeps the coach above the info card.
 const slides = [
   {
-    src: coachRugby,
-    alt: `${firstName}, coach sportif DinoTeam, en pleine course pendant un match de rugby`,
-    width: 1514,
-    height: 852,
-    position: "66% 50%",
+    src: coachStanding,
+    alt: `${firstName}, coach sportif DinoTeam, debout bras croisés`,
+    width: 852,
+    height: 1065,
+    position: "50% 20%",
   },
   {
     src: coachPortrait,
@@ -32,13 +31,6 @@ const slides = [
     width: 1107,
     height: 1421,
     position: "50% 30%",
-  },
-  {
-    src: coachStanding,
-    alt: `${firstName}, coach sportif DinoTeam, debout bras croisés`,
-    width: 946,
-    height: 1182,
-    position: "50% 20%",
   },
 ];
 const { active, goTo, pause, resume } = useSlideshow(slides.length, {
