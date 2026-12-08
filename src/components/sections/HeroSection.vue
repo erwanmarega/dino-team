@@ -6,6 +6,7 @@ import BookingLink from "../BookingLink.vue";
 import { site } from "../../config/site";
 import coachRugby from "../../assets/coach/enzo-rugby.webp";
 import coachPortrait from "../../assets/coach/enzo-portrait-talk.webp";
+import coachStanding from "../../assets/coach/enzo-standing.webp";
 import { useSlideshow } from "../../composables/useSlideshow";
 import { useSectionNav } from "../../composables/useSectionNav";
 import { forestRails } from "../../assets/scenes";
@@ -32,8 +33,17 @@ const slides = [
     height: 1421,
     position: "50% 30%",
   },
+  {
+    src: coachStanding,
+    alt: `${firstName}, coach sportif DinoTeam, debout bras croisés`,
+    width: 946,
+    height: 1182,
+    position: "50% 20%",
+  },
 ];
-const { active, goTo, pause, resume } = useSlideshow(slides.length);
+const { active, goTo, pause, resume } = useSlideshow(slides.length, {
+  interval: 3000,
+});
 
 // Credential pills; `icon` selects the inline SVG (cap | percent | pin)
 const creds = [
