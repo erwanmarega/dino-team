@@ -4,8 +4,8 @@ import SceneSection from "../SceneSection.vue";
 import BookingLink from "../BookingLink.vue";
 
 import { site } from "../../config/site";
-import coachPortrait from "../../assets/coach/enzo-portrait-talk.webp";
-import coachStanding from "../../assets/coach/enzo-standing.webp";
+import coachPortrait from "../../assets/coach/enzo-portrait-talk.png";
+import coachStanding from "../../assets/coach/enzo-standing.png";
 import { useSlideshow } from "../../composables/useSlideshow";
 import { useSectionNav } from "../../composables/useSectionNav";
 import { forestRails } from "../../assets/scenes";
@@ -22,8 +22,8 @@ const slides = [
     src: coachStanding,
     alt: `${firstName}, coach sportif DinoTeam, debout bras croisés`,
     width: 852,
-    height: 1065,
-    position: "50% 20%",
+    height: 1515,
+    position: "50% 45%",
   },
   {
     src: coachPortrait,
