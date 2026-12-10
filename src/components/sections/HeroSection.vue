@@ -4,8 +4,8 @@ import SceneSection from "../SceneSection.vue";
 import BookingLink from "../BookingLink.vue";
 
 import { site } from "../../config/site";
-import coachPortrait from "../../assets/coach/enzo-portrait-talk.png";
-import coachStanding from "../../assets/coach/enzo-standing.png";
+import coachPortrait from "../../assets/coach/enzo-portrait-talk.webp";
+import coachStanding from "../../assets/coach/enzo-standing.webp";
 import { useSlideshow } from "../../composables/useSlideshow";
 import { useSectionNav } from "../../composables/useSectionNav";
 import { forestRails } from "../../assets/scenes";
